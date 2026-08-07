@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import JsonLd from "./JsonLd";
 import QuoteForm from "./QuoteForm";
 import { MobileActionBar, SiteFooter, SiteHeader } from "./SiteChrome";
 import {
@@ -12,6 +13,11 @@ import {
   services,
   smsHref,
 } from "../lib/site-data";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  businessReference,
+} from "../lib/seo";
 
 const shared = {
   en: {
@@ -164,20 +170,45 @@ function DetailQuote({ language, heading }: { language: Locale; heading: string 
 export function ServiceDetailPage({ language, service }: { language: Locale; service: Service }) {
   const t = shared[language];
   const paths = pagePaths(language);
+  const pagePath = paths.service(service.slug);
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title[language],
-    provider: { "@type": "LocalBusiness", name: "RRC Maintenance & Hauling", telephone: "+1-916-775-5412" },
-    areaServed: cities.map((city) => `${city.name}, California`),
-    description: service.summary[language],
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${absoluteUrl(pagePath)}#service`,
+        url: absoluteUrl(pagePath),
+        name: service.title[language],
+        description: service.summary[language],
+        serviceType: service.shortTitle[language],
+        provider: businessReference(),
+        areaServed: cities.map((city) => ({
+          "@type": "City",
+          name: `${city.name}, California`,
+        })),
+        availableChannel: {
+          "@type": "ServiceChannel",
+          servicePhone: {
+            "@type": "ContactPoint",
+            telephone: "+1-916-775-5412",
+            availableLanguage: ["English", "Spanish"],
+          },
+        },
+        inLanguage: language === "es" ? "es-US" : "en-US",
+      },
+      breadcrumbSchema([
+        { name: t.home, path: paths.home },
+        { name: t.services, path: paths.services },
+        { name: service.shortTitle[language], path: pagePath },
+      ]),
+    ],
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <JsonLd data={schema} id={`rrc-service-schema-${language}-${service.slug}`} />
       <SiteHeader language={language} alternateHref={language === "es" ? `/services/${service.slug}` : `/es/servicios/${service.slug}`} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="detail-hero">
           <div className="container detail-hero-grid">
             <div className="detail-hero-copy">
@@ -242,20 +273,40 @@ export function CityDetailPage({ language, city }: { language: Locale; city: Cit
   const t = shared[language];
   const paths = pagePaths(language);
   const distance = city.zone === "Core" ? t.distanceCore : city.zone === "Growth" ? t.distanceGrowth : t.distanceExtended;
+  const pagePath = paths.city(city.slug);
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: language === "es" ? `Hauling y limpieza de propiedades en ${city.name}` : `Hauling and property cleanouts in ${city.name}`,
-    provider: { "@type": "LocalBusiness", name: "RRC Maintenance & Hauling", telephone: "+1-916-775-5412" },
-    areaServed: { "@type": "City", name: `${city.name}, California` },
-    description: city.intro[language],
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${absoluteUrl(pagePath)}#service`,
+        url: absoluteUrl(pagePath),
+        name:
+          language === "es"
+            ? `Hauling y limpieza de propiedades en ${city.name}`
+            : `Hauling and property cleanouts in ${city.name}`,
+        provider: businessReference(),
+        areaServed: {
+          "@type": "City",
+          name: `${city.name}, California`,
+        },
+        description: city.intro[language],
+        serviceType: ["Hauling", "Junk removal", "Property cleanouts"],
+        inLanguage: language === "es" ? "es-US" : "en-US",
+      },
+      breadcrumbSchema([
+        { name: t.home, path: paths.home },
+        { name: t.serviceAreas, path: paths.areas },
+        { name: city.name, path: pagePath },
+      ]),
+    ],
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <JsonLd data={schema} id={`rrc-area-schema-${language}-${city.slug}`} />
       <SiteHeader language={language} alternateHref={language === "es" ? `/areas/${city.slug}` : `/es/areas/${city.slug}`} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="city-hero">
           <div className="container city-hero-inner">
             <Breadcrumbs language={language} current={city.name} parent="areas" />
@@ -320,10 +371,30 @@ export function CityDetailPage({ language, city }: { language: Locale; city: Cit
 export function AreasOverviewPage({ language }: { language: Locale }) {
   const t = shared[language];
   const paths = pagePaths(language);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        name: t.areasOverviewTitle,
+        itemListElement: cities.map((city, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: `${city.name}, California`,
+          url: absoluteUrl(paths.city(city.slug)),
+        })),
+      },
+      breadcrumbSchema([
+        { name: t.home, path: paths.home },
+        { name: t.serviceAreas, path: paths.areas },
+      ]),
+    ],
+  };
   return (
     <>
+      <JsonLd data={schema} id={`rrc-areas-schema-${language}`} />
       <SiteHeader language={language} alternateHref={language === "es" ? "/areas" : "/es/areas"} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="city-hero areas-overview-hero">
           <div className="container city-hero-inner">
             <Breadcrumbs language={language} current={t.serviceAreas} parent="areas" />
@@ -358,10 +429,33 @@ export function AreasOverviewPage({ language }: { language: Locale }) {
 export function ServicesOverviewPage({ language }: { language: Locale }) {
   const t = shared[language];
   const paths = pagePaths(language);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        name:
+          language === "es"
+            ? "Servicios de RRC Maintenance & Hauling"
+            : "RRC Maintenance & Hauling services",
+        itemListElement: services.map((service, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: service.shortTitle[language],
+          url: absoluteUrl(paths.service(service.slug)),
+        })),
+      },
+      breadcrumbSchema([
+        { name: t.home, path: paths.home },
+        { name: t.services, path: paths.services },
+      ]),
+    ],
+  };
   return (
     <>
+      <JsonLd data={schema} id={`rrc-services-schema-${language}`} />
       <SiteHeader language={language} alternateHref={language === "es" ? "/services" : "/es/servicios"} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="city-hero areas-overview-hero">
           <div className="container city-hero-inner">
             <Breadcrumbs language={language} current={t.services} parent="services" />

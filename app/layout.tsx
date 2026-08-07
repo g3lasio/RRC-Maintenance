@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rrc-maintenance-hauling.g3lasio.chatgpt.site";
+import {
+  absoluteUrl,
+  LEGAL_NAME,
+  SITE_NAME,
+  SITE_URL,
+  SOCIAL_IMAGE_PATH,
+} from "./lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,14 +20,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "RRC Maintenance & Hauling",
-    template: "%s | RRC Maintenance & Hauling",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     "Hauling, property cleanouts and practical property support across Greater Sacramento.",
-  applicationName: "RRC Maintenance & Hauling",
+  applicationName: SITE_NAME,
+  authors: [{ name: LEGAL_NAME, url: SITE_URL }],
+  creator: LEGAL_NAME,
+  publisher: LEGAL_NAME,
+  category: "Hauling and property cleanouts",
   keywords: [
     "Sacramento hauling",
     "junk removal Sacramento",
@@ -31,32 +40,69 @@ export const metadata: Metadata = {
     "furniture removal",
     "yard debris removal",
   ],
+  alternates: {
+    canonical: absoluteUrl("/"),
+    languages: {
+      "en-US": absoluteUrl("/"),
+      "es-US": absoluteUrl("/es"),
+      "x-default": absoluteUrl("/"),
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description:
+      "Hauling, property cleanouts and practical property support across Greater Sacramento.",
+    url: SITE_URL,
+    locale: "en_US",
+    alternateLocale: ["es_US"],
+    images: [
+      {
+        url: absoluteUrl(SOCIAL_IMAGE_PATH),
+        width: 1672,
+        height: 941,
+        alt: "Representative RRC Maintenance & Hauling service",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description:
+      "Hauling and property cleanouts across Greater Sacramento.",
+    images: [absoluteUrl(SOCIAL_IMAGE_PATH)],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  manifest: "/manifest.webmanifest",
   formatDetection: {
     email: false,
     address: false,
     telephone: true,
   },
-  other: {
-    "codex-preview": "development",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    alternateLocale: ["es_US"],
-    siteName: "RRC Maintenance & Hauling",
-    title: "RRC Maintenance & Hauling",
-    description: "Hauling, junk removal and property cleanouts across Greater Sacramento.",
-    images: [{ url: "/images/rrc-hero-hauling.webp", width: 1536, height: 1024, alt: "RRC hauling service in Greater Sacramento" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "RRC Maintenance & Hauling",
-    description: "Hauling, junk removal and property cleanouts across Greater Sacramento.",
-    images: ["/images/rrc-hero-hauling.webp"],
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": [process.env.BING_SITE_VERIFICATION] }
+      : undefined,
   },
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png", sizes: "256x256" },
+    ],
     shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
 };
 
@@ -67,35 +113,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://leadprime.chyrris.com" />
+        <link rel="dns-prefetch" href="https://leadprime.chyrris.com" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
-              "@id": `${siteUrl}/#business`,
-              name: "RRC Maintenance & Hauling",
-              url: siteUrl,
-              telephone: "+1-916-775-5412",
-              image: `${siteUrl}/images/rrc-hero-hauling.webp`,
-              logo: `${siteUrl}/images/rrc-logo.png`,
-              description: "Hauling, junk removal, property cleanouts and minor property support in Greater Sacramento.",
-              priceRange: "$$",
-              areaServed: ["Sacramento", "Elk Grove", "Rancho Cordova", "West Sacramento", "Citrus Heights", "Roseville", "Folsom", "Rocklin", "Davis", "Woodland"].map((name) => ({ "@type": "City", name })),
-              knowsLanguage: ["English", "Spanish"],
-              contactPoint: {
-                "@type": "ContactPoint",
-                telephone: "+1-916-775-5412",
-                contactType: "customer service",
-                availableLanguage: ["English", "Spanish"],
-              },
-            }),
-          }}
-        />
         <script
           src="https://leadprime.chyrris.com/api/widget/embed.js"
           data-token="lp_wid_7c6eba12d71608084e7147734368398423c5da64"
@@ -103,7 +128,10 @@ export default function RootLayout({
           data-color="#d6a531"
           data-theme="dark"
           data-agent-name="RRC Assistant"
+          data-lang="auto"
+          data-greeting="Hi! Tell us what needs to go. ¡Hola! Cuéntanos qué necesitas retirar."
           data-trigger="time:18"
+          referrerPolicy="strict-origin-when-cross-origin"
           defer
         />
       </body>

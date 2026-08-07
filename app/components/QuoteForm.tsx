@@ -155,8 +155,9 @@ export default function QuoteForm({ language }: { language: Locale }) {
             inputMode="tel"
             autoComplete="tel"
             required
-            minLength={7}
+            minLength={10}
             maxLength={24}
+            aria-describedby="quote-form-status"
           />
         </label>
         <label>
@@ -205,7 +206,12 @@ export default function QuoteForm({ language }: { language: Locale }) {
       <button className="button button-gold submit-button" type="submit" disabled={status === "sending"}>
         {status === "sending" ? t.sending : t.submit}
       </button>
-      <p className="form-privacy">
+      <p
+        className="form-privacy"
+        id="quote-form-status"
+        role={status === "error" ? "alert" : undefined}
+        aria-live="polite"
+      >
         {status === "error" ? t.error : (
           <>
             {t.privacy}{" "}

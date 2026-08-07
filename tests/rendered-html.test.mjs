@@ -1,79 +1,230 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+const { default: worker } = await import(workerUrl.href);
 
-async function loadWorker() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${Math.random()}`);
-  return (await import(workerUrl.href)).default;
+const serviceSlugs = [
+  "junk-removal-hauling",
+  "property-cleanouts",
+  "furniture-appliance-removal",
+  "yard-debris-removal",
+  "property-reset",
+  "minor-property-maintenance",
+];
+
+const citySlugs = [
+  "sacramento",
+  "elk-grove",
+  "rancho-cordova",
+  "citrus-heights",
+  "roseville",
+  "folsom",
+  "west-sacramento",
+  "davis",
+  "woodland",
+  "rocklin",
+];
+
+const publicHtmlRoutes = [
+  "/",
+  "/es",
+  "/services",
+  "/es/servicios",
+  ...serviceSlugs.flatMap((slug) => [
+    `/services/${slug}`,
+    `/es/servicios/${slug}`,
+  ]),
+  "/areas",
+  "/es/areas",
+  ...citySlugs.flatMap((slug) => [
+    `/areas/${slug}`,
+    `/es/areas/${slug}`,
+  ]),
+  "/privacy",
+  "/terms",
+  "/es/privacidad",
+  "/es/terminos",
+];
+
+function runtimeEnv(extra = {}) {
+  return {
+    ASSETS: {
+      fetch: async () => new Response("Not found", { status: 404 }),
+    },
+    ...extra,
+  };
 }
 
-const env = {
-  ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
-};
+function executionContext() {
+  return {
+    waitUntil() {},
+    passThroughOnException() {},
+  };
+}
 
-const context = { waitUntil() {}, passThroughOnException() {} };
+async function request(path, init, extraEnv) {
+  return worker.fetch(
+    new Request(`http://localhost${path}`, init),
+    runtimeEnv(extraEnv),
+    executionContext(),
+  );
+}
 
-test("renders development preview metadata", async () => {
-  const worker = await loadWorker();
+test("all 42 public HTML routes render successfully", async () => {
+  assert.equal(publicHtmlRoutes.length, 42);
 
-  const response = await worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    env,
-    context,
+  const responses = await Promise.all(
+    publicHtmlRoutes.map((path) =>
+      request(path, { headers: { accept: "text/html" } }),
+    ),
   );
 
-  assert.equal(response.status, 200);
+  responses.forEach((response, index) => {
+    assert.equal(
+      response.status,
+      200,
+      `${publicHtmlRoutes[index]} returned ${response.status}`,
+    );
+    assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+  });
+});
+
+test("home pages include indexable bilingual metadata and structured data", async () => {
+  const [englishResponse, spanishResponse] = await Promise.all([
+    request("/", { headers: { accept: "text/html" } }),
+    request("/es", { headers: { accept: "text/html" } }),
+  ]);
+  const english = await englishResponse.text();
+  const spanish = await spanishResponse.text();
+
   assert.match(
-    response.headers.get("content-type") ?? "",
-    /^text\/html\b/i,
+    english,
+    /<link rel="canonical" href="https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/"/,
   );
-  assert.match(await response.text(), developmentPreviewMeta);
+  assert.match(english, /hrefLang="es-US"/i);
+  assert.match(english, /property="og:image"/);
+  assert.match(english, /"@type":"LocalBusiness"/);
+  assert.match(english, /"@type":"FAQPage"/);
+  assert.match(english, /lp_wid_7c6eba12d71608084e7147734368398423c5da64/);
+  assert.doesNotMatch(english, /name="robots" content="noindex/i);
+
+  assert.match(spanish, /<main lang="es-US"/);
+  assert.match(
+    spanish,
+    /<link rel="canonical" href="https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/es"/,
+  );
+  assert.match(spanish, /hrefLang="en-US"/i);
 });
 
-test("publishes crawl and AI discovery endpoints", async () => {
-  const worker = await loadWorker();
-  for (const [path, type, pattern] of [
-    ["/robots.txt", "text/plain", /Sitemap: .*sitemap\.xml/i],
-    ["/sitemap.xml", "application/xml", /<loc>.*\/areas\/sacramento<\/loc>/i],
-    ["/llms.txt", "text/plain", /RRC Maintenance & Hauling[\s\S]*\+1-916-775-5412/i],
-  ]) {
-    const response = await worker.fetch(new Request(`http://localhost${path}`), env, context);
-    assert.equal(response.status, 200, path);
-    assert.match(response.headers.get("content-type") ?? "", new RegExp(type), path);
-    assert.match(await response.text(), pattern, path);
+test("crawler and AI discovery endpoints expose the complete site", async () => {
+  const [robotsResponse, sitemapResponse, llmsResponse, manifestResponse] =
+    await Promise.all([
+      request("/robots.txt"),
+      request("/sitemap.xml"),
+      request("/llms.txt"),
+      request("/manifest.webmanifest"),
+    ]);
+
+  assert.equal(robotsResponse.status, 200);
+  const robots = await robotsResponse.text();
+  assert.match(robots, /User-Agent: OAI-SearchBot/i);
+  assert.match(robots, /Disallow: \/api\//i);
+  assert.match(
+    robots,
+    /Sitemap: https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/sitemap\.xml/i,
+  );
+
+  assert.equal(sitemapResponse.status, 200);
+  const sitemap = await sitemapResponse.text();
+  assert.equal((sitemap.match(/<url>/g) || []).length, 42);
+  assert.match(sitemap, /hreflang="es-US"/);
+  assert.match(sitemap, /\/areas\/sacramento/);
+  assert.match(sitemap, /\/es\/servicios\/property-cleanouts/);
+
+  assert.equal(llmsResponse.status, 200);
+  const llms = await llmsResponse.text();
+  assert.match(llms, /^# RRC Maintenance & Hauling/m);
+  assert.match(llms, /Call or text: \+1-916-775-5412/);
+  assert.match(llms, /Website photography is representative/);
+
+  assert.equal(manifestResponse.status, 200);
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.name, "RRC Maintenance & Hauling");
+  assert.equal(manifest.theme_color, "#072e1b");
+});
+
+test("quote API rejects malformed requests without contacting LeadPrime", async () => {
+  const response = await request("/api/quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "QA", phone: "123" }),
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    error: "Missing or invalid required fields",
+  });
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("quote API maps a valid request to the LeadPrime webhook", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWebhookUrl = process.env.LEADPRIME_WEBHOOK_URL;
+  let capturedUrl = "";
+  let capturedInit;
+
+  process.env.LEADPRIME_WEBHOOK_URL = "https://leadprime.invalid/test-webhook";
+  globalThis.fetch = async (input, init) => {
+    capturedUrl = String(input);
+    capturedInit = init;
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  try {
+    const response = await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "RRC Integration QA",
+          phone: "(916) 555-0110",
+          city: "Sacramento 95824",
+          service: "Property or rental cleanout",
+          details: "Automated mapping test; no external lead should be created.",
+          preferredDate: "2026-08-15",
+          consent: true,
+          companyWebsite: "",
+          language: "en",
+          sourceUrl: "https://example.com/services/property-cleanouts",
+        }),
+      },
+    );
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+    assert.equal(capturedUrl, "https://leadprime.invalid/test-webhook");
+    assert.equal(capturedInit.method, "POST");
+    const payload = JSON.parse(capturedInit.body);
+    assert.equal(payload.name, "RRC Integration QA");
+    assert.equal(payload.phone, "(916) 555-0110");
+    assert.equal(payload.lead_source, "RRC Website Quote Form");
+    assert.equal(payload.preferred_language, "en");
+    assert.equal(payload.consent_to_sms, true);
+    assert.equal(payload.metadata.city_or_zip, "Sacramento 95824");
+    assert.equal(payload.metadata.requested_service, "Property or rental cleanout");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWebhookUrl === undefined) {
+      delete process.env.LEADPRIME_WEBHOOK_URL;
+    } else {
+      process.env.LEADPRIME_WEBHOOK_URL = originalWebhookUrl;
+    }
   }
-});
-
-test("renders canonical, language alternatives and structured business data", async () => {
-  const worker = await loadWorker();
-  const response = await worker.fetch(new Request("http://localhost/areas/sacramento", { headers: { accept: "text/html" } }), env, context);
-  const html = await response.text();
-  assert.equal(response.status, 200);
-  assert.match(html, /rel=["']canonical["'][^>]*\/areas\/sacramento/i);
-  assert.match(html, /hreflang=["']es-US["'][^>]*\/es\/areas\/sacramento/i);
-  assert.match(html, /application\/ld\+json/);
-  assert.match(html, /\+1-916-775-5412/);
-});
-
-test("quote endpoint validates safely without sending a lead", async () => {
-  const worker = await loadWorker();
-  const invalid = await worker.fetch(new Request("http://localhost/api/quote", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({}),
-  }), env, context);
-  assert.equal(invalid.status, 400);
-
-  const honeypot = await worker.fetch(new Request("http://localhost/api/quote", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ companyWebsite: "bot.example" }),
-  }), env, context);
-  assert.equal(honeypot.status, 200);
-  assert.deepEqual(await honeypot.json(), { ok: true });
 });

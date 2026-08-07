@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import JsonLd from "./JsonLd";
 import QuoteForm from "./QuoteForm";
 import { MobileActionBar, SiteFooter, SiteHeader } from "./SiteChrome";
 import {
@@ -10,6 +11,11 @@ import {
   services,
   smsHref,
 } from "../lib/site-data";
+import {
+  absoluteUrl,
+  LEGAL_NAME,
+  SITE_NAME,
+} from "../lib/seo";
 
 const pageCopy = {
   en: {
@@ -166,29 +172,94 @@ const pageCopy = {
   },
 };
 
-function JsonLd() {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "RRC Maintenance & Hauling",
-    legalName: "RRC Maintenance & Hauling LLC",
-    telephone: "+1-916-775-5412",
-    areaServed: cities.map((city) => ({ "@type": "City", name: `${city.name}, California` })),
-    availableLanguage: ["English", "Spanish"],
-    serviceType: ["Hauling", "Junk removal", "Property cleanouts", "Yard debris removal"],
-  };
-
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
-}
-
 export default function HomePage({ language }: { language: Locale }) {
   const t = pageCopy[language];
+  const homePath = language === "es" ? "/es" : "/";
+  const pageUrl = absoluteUrl(homePath);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "@id": absoluteUrl("/#business"),
+        name: SITE_NAME,
+        legalName: LEGAL_NAME,
+        url: absoluteUrl("/"),
+        logo: absoluteUrl("/images/rrc-logo.png"),
+        image: [
+          absoluteUrl("/images/rrc-hero-hauling.webp"),
+          absoluteUrl("/images/rrc-property-cleanout.webp"),
+          absoluteUrl("/images/rrc-yard-debris-hauling.webp"),
+        ],
+        telephone: "+1-916-775-5412",
+        description: t.heroBody,
+        areaServed: cities.map((city) => ({
+          "@type": "City",
+          name: `${city.name}, California`,
+        })),
+        knowsLanguage: ["en", "es"],
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+1-916-775-5412",
+          contactType: "customer service",
+          areaServed: "US-CA",
+          availableLanguage: ["English", "Spanish"],
+        },
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Hauling and property-ready services",
+          itemListElement: services.map((service) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: service.shortTitle[language],
+              url: absoluteUrl(
+                language === "es"
+                  ? `/es/servicios/${service.slug}`
+                  : `/services/${service.slug}`,
+              ),
+            },
+          })),
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": absoluteUrl("/#website"),
+        url: absoluteUrl("/"),
+        name: SITE_NAME,
+        publisher: { "@id": absoluteUrl("/#business") },
+        inLanguage: ["en-US", "es-US"],
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: t.heroTitle,
+        description: t.heroBody,
+        isPartOf: { "@id": absoluteUrl("/#website") },
+        about: { "@id": absoluteUrl("/#business") },
+        inLanguage: language === "es" ? "es-US" : "en-US",
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: t.faqs.map(([question, answer]) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: answer,
+          },
+        })),
+      },
+    ],
+  };
 
   return (
     <>
-      <JsonLd />
+      <JsonLd data={schema} id={`rrc-home-schema-${language}`} />
       <SiteHeader language={language} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="hero">
           <div className="hero-media" aria-hidden="true">
             <Image src="/images/rrc-hero-hauling.webp" alt="" fill priority unoptimized sizes="(max-width: 900px) 100vw, 58vw" />

@@ -1,17 +1,63 @@
 import type { MetadataRoute } from "next";
 import { cities, services } from "./lib/site-data";
+import { absoluteUrl, SITE_UPDATED_AT } from "./lib/seo";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rrc-maintenance-hauling.g3lasio.chatgpt.site";
+type ChangeFrequency = NonNullable<
+  MetadataRoute.Sitemap[number]["changeFrequency"]
+>;
+
+function localizedEntries(
+  englishPath: string,
+  spanishPath: string,
+  priority: number,
+  changeFrequency: ChangeFrequency = "monthly",
+): MetadataRoute.Sitemap {
+  const alternates = {
+    languages: {
+      "en-US": absoluteUrl(englishPath),
+      "es-US": absoluteUrl(spanishPath),
+      "x-default": absoluteUrl(englishPath),
+    },
+  };
+
+  return [
+    {
+      url: absoluteUrl(englishPath),
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency,
+      priority,
+      alternates,
+    },
+    {
+      url: absoluteUrl(spanishPath),
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency,
+      priority,
+      alternates,
+    },
+  ];
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/services", "/areas", "/privacy", "/terms", "/es", "/es/servicios", "/es/areas", "/es/privacidad", "/es/terminos"];
-  const serviceRoutes = services.flatMap(({ slug }) => [`/services/${slug}`, `/es/servicios/${slug}`]);
-  const cityRoutes = cities.flatMap(({ slug }) => [`/areas/${slug}`, `/es/areas/${slug}`]);
-
-  return [...staticRoutes, ...serviceRoutes, ...cityRoutes].map((path) => ({
-    url: `${siteUrl}${path}`,
-    lastModified: new Date("2026-08-07"),
-    changeFrequency: path === "" || path === "/es" ? "weekly" : "monthly",
-    priority: path === "" || path === "/es" ? 1 : path.includes("/areas/") || path.includes("/services/") || path.includes("/servicios/") ? 0.8 : 0.6,
-  }));
+  return [
+    ...localizedEntries("/", "/es", 1, "weekly"),
+    ...localizedEntries("/services", "/es/servicios", 0.9),
+    ...services.flatMap((service) =>
+      localizedEntries(
+        `/services/${service.slug}`,
+        `/es/servicios/${service.slug}`,
+        0.85,
+      ),
+    ),
+    ...localizedEntries("/areas", "/es/areas", 0.9),
+    ...cities.flatMap((city) =>
+      localizedEntries(
+        `/areas/${city.slug}`,
+        `/es/areas/${city.slug}`,
+        city.zone === "Core" ? 0.85 : 0.75,
+      ),
+    ),
+    ...localizedEntries("/privacy", "/es/privacidad", 0.2, "yearly"),
+    ...localizedEntries("/terms", "/es/terminos", 0.2, "yearly"),
+  ];
 }

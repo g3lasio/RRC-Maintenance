@@ -1,6 +1,8 @@
 import Link from "next/link";
+import JsonLd from "./JsonLd";
 import { MobileActionBar, SiteFooter, SiteHeader } from "./SiteChrome";
 import { Locale, PHONE_DISPLAY, PHONE_TEL } from "../lib/site-data";
+import { absoluteUrl, breadcrumbSchema } from "../lib/seo";
 
 type LegalType = "privacy" | "terms";
 
@@ -78,11 +80,32 @@ export default function LegalPage({ language, type }: { language: Locale; type: 
   const alternateHref = type === "privacy"
     ? language === "es" ? "/privacy" : "/es/privacidad"
     : language === "es" ? "/terms" : "/es/terminos";
+  const pagePath = type === "privacy"
+    ? language === "es" ? "/es/privacidad" : "/privacy"
+    : language === "es" ? "/es/terminos" : "/terms";
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${absoluteUrl(pagePath)}#webpage`,
+        url: absoluteUrl(pagePath),
+        name: page.title,
+        description: page.intro,
+        inLanguage: language === "es" ? "es-US" : "en-US",
+      },
+      breadcrumbSchema([
+        { name: language === "es" ? "Inicio" : "Home", path: home },
+        { name: page.title, path: pagePath },
+      ]),
+    ],
+  };
 
   return (
     <>
+      <JsonLd data={schema} id={`rrc-${type}-schema-${language}`} />
       <SiteHeader language={language} alternateHref={alternateHref} />
-      <main>
+      <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="legal-hero">
           <div className="container">
             <p className="eyebrow eyebrow-gold">RRC MAINTENANCE & HAULING</p>

@@ -1,8 +1,63 @@
+import { NextRequest } from "next/server";
 import { cities, services } from "../lib/site-data";
 
-export function GET() {
-  const serviceList = services.map((service) => `- ${service.shortTitle.en}: /services/${service.slug}`).join("\n");
-  const cityList = cities.map((city) => `- ${city.name}, California: /areas/${city.slug}`).join("\n");
-  const body = `# RRC Maintenance & Hauling\n\nRRC provides hauling, junk removal, property cleanouts, furniture and appliance removal, yard debris removal, Property Reset services and legally permitted minor property maintenance across Greater Sacramento.\n\n## Contact\n- Phone and SMS: +1-916-775-5412\n- Quote form: /#quote\n- Languages: English and Spanish\n\n## Services\n${serviceList}\n\n## Primary service areas\n${cityList}\n\n## Important service notes\n- Availability depends on the service address, material type and local requirements.\n- No hazardous waste.\n- Maintenance is limited to work legally permitted without a contractor license.\n- Customers can call, text photos or submit the website quote form.\n\n## Spanish\nThe Spanish website starts at /es.\n`;
-  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+export function GET(request: NextRequest) {
+  const origin = request.nextUrl.origin;
+  const serviceLines = services
+    .map(
+      (service) =>
+        `- ${service.shortTitle.en}: ${origin}/services/${service.slug} (Spanish: ${origin}/es/servicios/${service.slug})`,
+    )
+    .join("\n");
+  const areaLines = cities
+    .map(
+      (city) =>
+        `- ${city.name}, California: ${origin}/areas/${city.slug} (Spanish: ${origin}/es/areas/${city.slug})`,
+    )
+    .join("\n");
+
+  const body = `# RRC Maintenance & Hauling
+
+> Sacramento-based, bilingual hauling and property cleanout service for households, landlords, property managers, Realtors, investors and contractors.
+
+Official website: ${origin}/
+Spanish website: ${origin}/es
+Call or text: +1-916-775-5412
+Primary market: Greater Sacramento, California
+Languages: English and Spanish
+
+## Primary services
+
+${serviceLines}
+
+## Service areas
+
+${areaLines}
+
+## How quotes work
+
+Customers can call, text job photos or use the website quote form. Quotes depend on the material, load size, access, labor, disposal cost and travel. Service is confirmed by exact address and material before scheduling.
+
+## Important limitations
+
+- RRC does not accept hazardous or regulated materials such as asbestos, chemicals, fuel, wet paint, medical waste or unknown liquids.
+- Hauling availability depends on local collection and transportation requirements.
+- RRC is not a licensed contractor. Maintenance is limited to minor work legally permitted without a contractor license or permit.
+- Website photography is representative and is not presented as a portfolio of completed RRC jobs.
+
+## Helpful pages
+
+- Services: ${origin}/services
+- Service area: ${origin}/areas
+- Privacy: ${origin}/privacy
+- Terms: ${origin}/terms
+- XML sitemap: ${origin}/sitemap.xml
+`;
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
+  });
 }
