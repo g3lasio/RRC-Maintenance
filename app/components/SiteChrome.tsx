@@ -1,0 +1,153 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Locale, PHONE_DISPLAY, PHONE_TEL, smsHref } from "../lib/site-data";
+
+const navCopy = {
+  en: {
+    services: "Services",
+    partners: "Property Pros",
+    areas: "Service Area",
+    process: "How It Works",
+    quote: "Get a Quote",
+    text: "Text Photos",
+    language: "ES",
+    languageLabel: "Ver sitio en español",
+    local: "Serving Greater Sacramento",
+  },
+  es: {
+    services: "Servicios",
+    partners: "Profesionales",
+    areas: "Área de servicio",
+    process: "Cómo funciona",
+    quote: "Cotización",
+    text: "Enviar fotos",
+    language: "EN",
+    languageLabel: "View website in English",
+    local: "Sirviendo el área de Sacramento",
+  },
+};
+
+export function SiteHeader({ language, alternateHref }: { language: Locale; alternateHref?: string }) {
+  const t = navCopy[language];
+  const home = language === "es" ? "/es" : "/";
+  const languageHref = alternateHref ?? (language === "es" ? "/" : "/es");
+  const servicesHref = language === "es" ? "/es/servicios" : "/services";
+  const areasHref = language === "es" ? "/es/areas" : "/areas";
+
+  return (
+    <>
+      <div className="utility-bar">
+        <div className="container utility-inner">
+          <span>{t.local}</span>
+          <div>
+            <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+            <span className="utility-divider">•</span>
+            <Link href={languageHref} aria-label={t.languageLabel}>
+              {t.language}
+            </Link>
+          </div>
+        </div>
+      </div>
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link className="brand" href={home} aria-label="RRC Maintenance & Hauling home">
+            <Image
+              src="/images/rrc-logo.png"
+              width={1465}
+              height={521}
+              alt="RRC Maintenance & Hauling"
+              priority
+              unoptimized
+            />
+          </Link>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            <Link href={servicesHref}>{t.services}</Link>
+            <Link href={`${home}#property-managers`}>{t.partners}</Link>
+            <Link href={areasHref}>{t.areas}</Link>
+            <Link href={`${home}#process`}>{t.process}</Link>
+          </nav>
+          <div className="header-actions">
+            <a className="header-text-link" href={smsHref(language)}>
+              {t.text}
+            </a>
+            <Link className="button button-dark header-quote" href={`${home}#quote`}>
+              {t.quote}
+            </Link>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
+
+const footerCopy = {
+  en: {
+    body: "Hauling, property cleanouts and practical property support across Greater Sacramento.",
+    contact: "Call or text",
+    services: "Services",
+    areas: "Areas",
+    quote: "Quote",
+    privacy: "Privacy",
+    terms: "Terms",
+    legal: "RRC Maintenance & Hauling LLC. Hauling availability depends on address, material type and local requirements. RRC is not a licensed contractor; maintenance is limited to work legally permitted without a contractor license. No hazardous waste.",
+  },
+  es: {
+    body: "Hauling, limpieza de propiedades y apoyo práctico en el área de Sacramento.",
+    contact: "Llama o manda texto",
+    services: "Servicios",
+    areas: "Ciudades",
+    quote: "Cotización",
+    privacy: "Privacidad",
+    terms: "Términos",
+    legal: "RRC Maintenance & Hauling LLC. La disponibilidad de hauling depende de la dirección, el material y las reglas locales. RRC no es un contratista con licencia; el mantenimiento se limita a trabajos legalmente permitidos sin licencia de contratista. No se aceptan residuos peligrosos.",
+  },
+};
+
+export function SiteFooter({ language }: { language: Locale }) {
+  const t = footerCopy[language];
+  const home = language === "es" ? "/es" : "/";
+  const servicesHref = language === "es" ? "/es/servicios" : "/services";
+  const areasHref = language === "es" ? "/es/areas" : "/areas";
+  const privacyHref = language === "es" ? "/es/privacidad" : "/privacy";
+  const termsHref = language === "es" ? "/es/terminos" : "/terms";
+
+  return (
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        <div className="footer-brand">
+          <Image src="/images/rrc-logo.png" width={1465} height={521} alt="RRC Maintenance & Hauling" unoptimized />
+          <p>{t.body}</p>
+        </div>
+        <div className="footer-links">
+          <p className="footer-label">{t.contact}</p>
+          <a className="footer-phone" href={PHONE_TEL}>
+            {PHONE_DISPLAY}
+          </a>
+          <a href={smsHref(language)}>{language === "es" ? "Enviar fotos por texto" : "Text job photos"}</a>
+        </div>
+        <div className="footer-links">
+          <p className="footer-label">RRC</p>
+          <Link href={servicesHref}>{t.services}</Link>
+          <Link href={areasHref}>{t.areas}</Link>
+          <Link href={`${home}#quote`}>{t.quote}</Link>
+          <Link href={privacyHref}>{t.privacy}</Link>
+          <Link href={termsHref}>{t.terms}</Link>
+        </div>
+      </div>
+      <div className="container footer-bottom">
+        <p>© {new Date().getFullYear()} RRC Maintenance & Hauling</p>
+        <p>{t.legal}</p>
+      </div>
+    </footer>
+  );
+}
+
+export function MobileActionBar({ language }: { language: Locale }) {
+  return (
+    <div className="mobile-action-bar" aria-label={language === "es" ? "Acciones rápidas" : "Quick actions"}>
+      <a href={PHONE_TEL}>{language === "es" ? "Llamar" : "Call"}</a>
+      <a href={smsHref(language)}>{language === "es" ? "Enviar fotos" : "Text photos"}</a>
+      <a href={`${language === "es" ? "/es" : "/"}#quote`}>{language === "es" ? "Cotizar" : "Get quote"}</a>
+    </div>
+  );
+}

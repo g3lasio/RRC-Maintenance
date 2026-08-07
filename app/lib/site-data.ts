@@ -1,0 +1,372 @@
+export const PHONE_DISPLAY = "(916) 775-5412";
+export const PHONE_E164 = "+19167755412";
+export const PHONE_TEL = "tel:+19167755412";
+
+export function smsHref(language: "en" | "es" = "en") {
+  const message =
+    language === "es"
+      ? "Hola RRC, necesito una cotización. Tengo fotos del trabajo."
+      : "Hi RRC, I need a quote. I have photos of the job.";
+  return `sms:${PHONE_E164}?body=${encodeURIComponent(message)}`;
+}
+
+export type Locale = "en" | "es";
+
+export type Service = {
+  slug: string;
+  shortTitle: Record<Locale, string>;
+  title: Record<Locale, string>;
+  summary: Record<Locale, string>;
+  details: Record<Locale, string[]>;
+  image: string;
+  imageAlt: Record<Locale, string>;
+};
+
+export const services: Service[] = [
+  {
+    slug: "junk-removal-hauling",
+    shortTitle: { en: "Junk Removal & Hauling", es: "Retiro y hauling" },
+    title: {
+      en: "Junk Removal & Hauling in Greater Sacramento",
+      es: "Retiro de artículos y hauling en el área de Sacramento",
+    },
+    summary: {
+      en: "From a single bulky item to a full load, get unwanted household items removed without the stress.",
+      es: "Desde un artículo grande hasta una carga completa, retiramos lo que ya no necesitas sin complicaciones.",
+    },
+    details: {
+      en: [
+        "Bulky household items and general clutter",
+        "Garage, storage and move-out pickups",
+        "Clear scope and price confirmation before loading",
+        "Final sweep of the cleared work area",
+      ],
+      es: [
+        "Artículos grandes del hogar y objetos acumulados",
+        "Retiros de garajes, bodegas y mudanzas",
+        "Alcance y precio confirmados antes de cargar",
+        "Barrido final del área despejada",
+      ],
+    },
+    image: "/images/rrc-hero-hauling.webp",
+    imageAlt: {
+      en: "Professional hauling crew loading household items at a Sacramento-area home",
+      es: "Equipo profesional retirando artículos de una casa del área de Sacramento",
+    },
+  },
+  {
+    slug: "property-cleanouts",
+    shortTitle: { en: "Property Cleanouts", es: "Limpieza de propiedades" },
+    title: {
+      en: "Rental, Estate & Property Cleanouts",
+      es: "Limpieza de rentas, estates y propiedades",
+    },
+    summary: {
+      en: "A coordinated cleanout for rentals, estates, garages and homes that need to be ready for their next chapter.",
+      es: "Un proceso coordinado para vaciar rentas, estates, garajes y casas que necesitan quedar listas para lo que sigue.",
+    },
+    details: {
+      en: [
+        "Rental move-outs and turnover cleanouts",
+        "Estate, garage and storage cleanouts",
+        "Before-and-after completion photos upon request",
+        "Recurring scheduling for property professionals",
+      ],
+      es: [
+        "Limpieza después de mudanzas y turnovers",
+        "Estates, garajes y espacios de almacenamiento",
+        "Fotos de antes y después cuando se soliciten",
+        "Servicio recurrente para profesionales de propiedades",
+      ],
+    },
+    image: "/images/rrc-property-cleanout.webp",
+    imageAlt: {
+      en: "Residential garage cleanout in progress",
+      es: "Limpieza residencial de garaje en proceso",
+    },
+  },
+  {
+    slug: "furniture-appliance-removal",
+    shortTitle: { en: "Furniture & Appliances", es: "Muebles y electrodomésticos" },
+    title: {
+      en: "Furniture & Appliance Removal",
+      es: "Retiro de muebles y electrodomésticos",
+    },
+    summary: {
+      en: "A practical pickup option for sofas, mattresses, tables, appliances and other difficult-to-move items.",
+      es: "Una solución práctica para sofás, colchones, mesas, electrodomésticos y otros artículos difíciles de mover.",
+    },
+    details: {
+      en: [
+        "Sofas, mattresses, tables and shelving",
+        "Common household appliances",
+        "Careful removal from accessible areas",
+        "Quote based on photos, access and item count",
+      ],
+      es: [
+        "Sofás, colchones, mesas y estantes",
+        "Electrodomésticos comunes del hogar",
+        "Retiro cuidadoso desde áreas accesibles",
+        "Cotización según fotos, acceso y cantidad",
+      ],
+    },
+    image: "/images/rrc-hero-hauling.webp",
+    imageAlt: {
+      en: "Crew carefully loading unwanted furniture",
+      es: "Equipo cargando muebles con cuidado",
+    },
+  },
+  {
+    slug: "yard-debris-removal",
+    shortTitle: { en: "Yard Debris", es: "Residuos de jardín" },
+    title: {
+      en: "Yard Debris & Outdoor Cleanup Hauling",
+      es: "Retiro de residuos de jardín y limpieza exterior",
+    },
+    summary: {
+      en: "Clear branches, bagged leaves and approved outdoor debris so the property feels usable again.",
+      es: "Retiramos ramas, hojas embolsadas y residuos exteriores permitidos para recuperar el espacio.",
+    },
+    details: {
+      en: [
+        "Trimmed branches and bagged yard material",
+        "Outdoor furniture and approved bulky items",
+        "One-time or turnover-related cleanup",
+        "Material acceptance confirmed before scheduling",
+      ],
+      es: [
+        "Ramas cortadas y material de jardín embolsado",
+        "Muebles exteriores y artículos grandes permitidos",
+        "Limpieza única o relacionada con turnover",
+        "Confirmación del material antes de agendar",
+      ],
+    },
+    image: "/images/rrc-yard-debris-hauling.webp",
+    imageAlt: {
+      en: "Yard debris being loaded safely for hauling",
+      es: "Residuos de jardín cargados de forma segura",
+    },
+  },
+  {
+    slug: "property-reset",
+    shortTitle: { en: "Property Reset", es: "Property Reset" },
+    title: {
+      en: "Property Reset for Rentals & Real Estate",
+      es: "Property Reset para rentas y bienes raíces",
+    },
+    summary: {
+      en: "Removal, a final sweep and documented completion for landlords, property managers, Realtors and investors.",
+      es: "Retiro, barrido final y documentación del resultado para landlords, property managers, Realtors e inversionistas.",
+    },
+    details: {
+      en: [
+        "One point of contact from quote to completion",
+        "Before-and-after documentation upon request",
+        "Final sweep of the cleared area",
+        "Minor permitted punch-list items coordinated separately",
+      ],
+      es: [
+        "Un solo contacto desde la cotización hasta terminar",
+        "Documentación de antes y después cuando se solicite",
+        "Barrido final del área despejada",
+        "Pendientes menores permitidos coordinados por separado",
+      ],
+    },
+    image: "/images/rrc-property-cleanout.webp",
+    imageAlt: {
+      en: "Cleared rental property ready for its next use",
+      es: "Propiedad despejada y lista para su siguiente uso",
+    },
+  },
+  {
+    slug: "minor-property-maintenance",
+    shortTitle: { en: "Minor Property Maintenance", es: "Mantenimiento menor" },
+    title: {
+      en: "Minor Property Maintenance Add-ons",
+      es: "Servicios adicionales de mantenimiento menor",
+    },
+    summary: {
+      en: "Small, legally permitted property tasks may be coordinated with a cleanout to reduce another service call.",
+      es: "Algunos trabajos menores permitidos pueden coordinarse con la limpieza para evitar otra visita de servicio.",
+    },
+    details: {
+      en: [
+        "Basic final cleanup and yard cleanup",
+        "Minor touch-ups that do not require a permit",
+        "Scope reviewed before any maintenance work",
+        "No plumbing, electrical, HVAC, roofing or structural work",
+      ],
+      es: [
+        "Limpieza final básica y limpieza de patio",
+        "Retoques menores que no requieren permiso",
+        "Alcance revisado antes de cualquier mantenimiento",
+        "No se ofrece plomería, electricidad, HVAC, roofing ni trabajo estructural",
+      ],
+    },
+    image: "/images/rrc-property-cleanout.webp",
+    imageAlt: {
+      en: "Clean property interior prepared for minor finishing work",
+      es: "Interior limpio listo para detalles menores",
+    },
+  },
+];
+
+export type City = {
+  slug: string;
+  name: string;
+  zone: "Core" | "Growth" | "Extended";
+  intro: Record<Locale, string>;
+  localNeeds: Record<Locale, string[]>;
+  nearby: string[];
+};
+
+export const cities: City[] = [
+  {
+    slug: "sacramento",
+    name: "Sacramento",
+    zone: "Core",
+    intro: {
+      en: "Flexible hauling and property cleanout coordination for homes, rentals and property professionals across Sacramento, subject to address and material availability.",
+      es: "Coordinación de hauling y limpieza de propiedades para casas, rentas y profesionales en Sacramento, sujeto a disponibilidad por dirección y material.",
+    },
+    localNeeds: {
+      en: ["Rental turnover cleanouts", "Garage and move-out pickups", "Furniture and bulky-item removal"],
+      es: ["Limpieza de turnovers", "Retiros de garaje y mudanza", "Retiro de muebles y artículos grandes"],
+    },
+    nearby: ["South Sacramento", "Pocket-Greenhaven", "North Natomas", "Arden-Arcade"],
+  },
+  {
+    slug: "elk-grove",
+    name: "Elk Grove",
+    zone: "Core",
+    intro: {
+      en: "Convenient pickup and cleanout support for Elk Grove households, rental properties and real estate transitions.",
+      es: "Apoyo práctico para retiros y limpiezas de hogares, rentas y transiciones inmobiliarias en Elk Grove.",
+    },
+    localNeeds: {
+      en: ["Household decluttering", "Move-in and move-out removal", "Yard debris and outdoor items"],
+      es: ["Despeje del hogar", "Retiros por mudanza", "Residuos de jardín y artículos exteriores"],
+    },
+    nearby: ["Laguna", "Sheldon", "Franklin", "Wilton"],
+  },
+  {
+    slug: "rancho-cordova",
+    name: "Rancho Cordova",
+    zone: "Core",
+    intro: {
+      en: "Property cleanouts and hauling for Rancho Cordova homes, rentals, garages and renovation-ready spaces.",
+      es: "Limpieza de propiedades y hauling para casas, rentas, garajes y espacios por renovar en Rancho Cordova.",
+    },
+    localNeeds: {
+      en: ["Rental and garage cleanouts", "Approved renovation debris", "Property Reset documentation"],
+      es: ["Limpieza de rentas y garajes", "Residuos de renovación permitidos", "Documentación de Property Reset"],
+    },
+    nearby: ["Mather", "Gold River", "Anatolia", "Rosemont"],
+  },
+  {
+    slug: "citrus-heights",
+    name: "Citrus Heights",
+    zone: "Growth",
+    intro: {
+      en: "Scheduled hauling for household items, estate cleanouts and property turnover needs in Citrus Heights.",
+      es: "Hauling programado para artículos del hogar, estates y turnovers de propiedades en Citrus Heights.",
+    },
+    localNeeds: {
+      en: ["Estate and household cleanouts", "Furniture and appliance removal", "Garage and shed clearing"],
+      es: ["Limpieza de estates y hogares", "Retiro de muebles y electrodomésticos", "Despeje de garajes y sheds"],
+    },
+    nearby: ["Orangevale", "Antelope", "Foothill Farms", "Fair Oaks"],
+  },
+  {
+    slug: "roseville",
+    name: "Roseville",
+    zone: "Growth",
+    intro: {
+      en: "Photo-based quotes and organized cleanouts for Roseville residents, landlords and real estate professionals.",
+      es: "Cotizaciones por fotos y limpiezas organizadas para residentes, landlords y profesionales inmobiliarios de Roseville.",
+    },
+    localNeeds: {
+      en: ["Move-out and sale preparation", "Bulky-item pickup", "Recurring property support"],
+      es: ["Preparación para mudanza o venta", "Retiro de artículos grandes", "Apoyo recurrente a propiedades"],
+    },
+    nearby: ["West Roseville", "Maidu", "Granite Bay", "Antelope"],
+  },
+  {
+    slug: "folsom",
+    name: "Folsom",
+    zone: "Growth",
+    intro: {
+      en: "Clean, appointment-based hauling for Folsom households, garages and property transitions.",
+      es: "Hauling limpio y con cita para hogares, garajes y transiciones de propiedades en Folsom.",
+    },
+    localNeeds: {
+      en: ["Garage and storage cleanouts", "Furniture removal", "Pre-sale property clearing"],
+      es: ["Limpieza de garajes y bodegas", "Retiro de muebles", "Despeje antes de una venta"],
+    },
+    nearby: ["Broadstone", "Empire Ranch", "Orangevale", "El Dorado Hills"],
+  },
+  {
+    slug: "west-sacramento",
+    name: "West Sacramento",
+    zone: "Core",
+    intro: {
+      en: "Responsive hauling and rental cleanout coordination for West Sacramento homes and investment properties.",
+      es: "Coordinación ágil de hauling y limpieza de rentas para hogares y propiedades de inversión en West Sacramento.",
+    },
+    localNeeds: {
+      en: ["Rental turnover cleanouts", "Furniture and appliance pickup", "Contractor cleanup coordination"],
+      es: ["Limpieza de turnovers", "Retiro de muebles y electrodomésticos", "Coordinación de cleanup para contratistas"],
+    },
+    nearby: ["Southport", "Broderick", "Bryte", "Clarksburg"],
+  },
+  {
+    slug: "davis",
+    name: "Davis",
+    zone: "Growth",
+    intro: {
+      en: "Scheduled move-out pickups and property cleanouts for Davis households, rentals and student housing transitions.",
+      es: "Retiros por mudanza y limpieza de propiedades con cita para hogares, rentas y transiciones estudiantiles en Davis.",
+    },
+    localNeeds: {
+      en: ["Move-out item removal", "Rental and garage cleanouts", "Furniture and mattress pickup"],
+      es: ["Retiro de artículos por mudanza", "Limpieza de rentas y garajes", "Retiro de muebles y colchones"],
+    },
+    nearby: ["Central Davis", "South Davis", "Woodland", "West Sacramento"],
+  },
+  {
+    slug: "woodland",
+    name: "Woodland",
+    zone: "Growth",
+    intro: {
+      en: "Practical cleanout and hauling support for Woodland homes, estates, rentals and outdoor spaces.",
+      es: "Apoyo práctico de limpieza y hauling para casas, estates, rentas y espacios exteriores en Woodland.",
+    },
+    localNeeds: {
+      en: ["Estate and garage cleanouts", "Yard debris removal", "Bulky household pickups"],
+      es: ["Limpieza de estates y garajes", "Retiro de residuos de jardín", "Retiros grandes del hogar"],
+    },
+    nearby: ["Spring Lake", "Downtown Woodland", "Davis", "Knights Landing"],
+  },
+  {
+    slug: "rocklin",
+    name: "Rocklin",
+    zone: "Extended",
+    intro: {
+      en: "Planned cleanouts and larger hauling jobs for Rocklin households and property professionals, with minimums based on distance.",
+      es: "Limpiezas programadas y trabajos de hauling de mayor tamaño en Rocklin, con mínimos según la distancia.",
+    },
+    localNeeds: {
+      en: ["Larger household cleanouts", "Pre-sale and move-out clearing", "Property manager scheduling"],
+      es: ["Limpiezas grandes de hogares", "Despeje por venta o mudanza", "Programación para property managers"],
+    },
+    nearby: ["Whitney Ranch", "Stanford Ranch", "Loomis", "Roseville"],
+  },
+];
+
+export function getService(slug: string) {
+  return services.find((service) => service.slug === slug);
+}
+
+export function getCity(slug: string) {
+  return cities.find((city) => city.slug === slug);
+}
