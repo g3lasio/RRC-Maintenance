@@ -94,6 +94,42 @@ test("all 44 public HTML routes render successfully", async () => {
   });
 });
 
+test("worker serves pages when the host passes no bindings object", async () => {
+  // vinext's Node production server calls fetch(request) with no env. Reading a
+  // binding off that undefined threw before the first route ever ran, so every
+  // page — not just the ones needing a binding — answered "Internal Server
+  // Error". Static pages must render with no bindings at all.
+  for (const path of ["/", "/es", "/robots.txt"]) {
+    const response = await worker.fetch(
+      new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
+      undefined,
+      executionContext(),
+    );
+    assert.equal(response.status, 200, `${path} returned ${response.status}`);
+  }
+
+  // The quote route still needs its webhook binding, and says so honestly
+  // instead of surfacing a crash.
+  const quote = await worker.fetch(
+    new Request("http://localhost/api/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "No Bindings QA",
+        phone: "(916) 555-0117",
+        city: "Sacramento",
+        service: "Junk removal / hauling",
+        details: "Runs without a bindings object present.",
+        consent: true,
+        language: "en",
+      }),
+    }),
+    undefined,
+    executionContext(),
+  );
+  assert.equal(quote.status, 503);
+});
+
 test("home pages include indexable bilingual metadata and structured data", async () => {
   const [englishResponse, spanishResponse] = await Promise.all([
     request("/", { headers: { accept: "text/html" } }),
@@ -123,6 +159,9 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(english, /"@type":\["LocalBusiness","HomeAndConstructionBusiness"\]/);
   assert.match(english, /"@type":"GeoCircle"/);
   assert.match(english, /rel="alternate" type="text\/plain" href="\/llms\.txt"/);
+  assert.match(english, /rel="icon" href="[^"]*\/favicon\.png"/);
+  assert.match(english, /rel="apple-touch-icon" href="[^"]*\/apple-touch-icon\.png"/);
+  assert.doesNotMatch(english, /favicon\.svg/);
 
   assert.match(spanish, /<main lang="es-US"/);
   // The single root layout emits <html lang="en"> for every route, so the
@@ -207,6 +246,14 @@ test("crawler and AI discovery endpoints expose the complete site", async () => 
   const manifest = await manifestResponse.json();
   assert.equal(manifest.name, "RRC Maintenance & Hauling");
   assert.equal(manifest.theme_color, "#072e1b");
+  // The starter template's placeholder favicon.svg was a generic blue mark and
+  // won over the PNG in every browser that prefers SVG. It is gone; only the
+  // RRC emblem ships now.
+  assert.ok(
+    manifest.icons.every((icon) => !icon.src.endsWith(".svg")),
+    "manifest still references an SVG icon",
+  );
+  assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable"));
 });
 
 test("quote API rejects malformed requests without contacting LeadPrime", async () => {
