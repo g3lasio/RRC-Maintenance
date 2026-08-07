@@ -66,6 +66,24 @@ const pageCopy = {
     servicesBody:
       "Residential pickup is only the beginning. RRC also helps landlords, property managers, Realtors and investors move a property forward.",
     explore: "View service",
+    additionalEyebrow: "Additional property services",
+    additionalTitle: "Ask RRC about the next step, too.",
+    additionalBody:
+      "Painting and selective demolition may be reviewed as separate add-ons for a turnover, cleanup or property refresh.",
+    additionalServices: [
+      [
+        "Painting & turnover touch-ups",
+        "Interior or exterior paint touch-ups may be available after the surface, materials, project size and licensing requirements are reviewed.",
+        "Ask about painting",
+      ],
+      [
+        "Selective demolition & tear-out",
+        "Non-structural tear-out may be available after utilities, materials, disposal, permits and licensing requirements are reviewed.",
+        "Ask about demolition",
+      ],
+    ],
+    additionalNotice:
+      "RRC is not currently a licensed contractor. These services are accepted only when the confirmed scope is legally permitted without a contractor license or permit.",
     propertyEyebrow: "The RRC difference",
     propertyTitle: "More than a pickup. A cleaner handoff.",
     propertyBody:
@@ -76,7 +94,7 @@ const pageCopy = {
       "Final sweep of the cleared area",
       "Before-and-after photos upon request",
       "Organized follow-up through LeadPrime",
-      "Minor permitted punch-list items quoted separately",
+      "Painting, touch-up and selective tear-out scopes reviewed separately",
     ],
     propertyCta: "Request a Property Reset",
     partnersEyebrow: "For property professionals",
@@ -114,7 +132,7 @@ const pageCopy = {
       ["Can I send photos instead of waiting for an in-person estimate?", "Yes. Text wide photos of everything that needs to go, plus the path to the truck or trailer. RRC may still confirm the final scope on arrival."],
       ["What items are not accepted?", "RRC does not accept hazardous or regulated materials such as asbestos, chemicals, fuel, wet paint, medical waste or unknown liquids. Ask before scheduling batteries, tires, refrigerants, concrete or very heavy material."],
       ["Do you serve locations outside Sacramento?", "Yes, service may be available across a roughly 50-mile area. Longer trips can require a larger job minimum and are confirmed by address."],
-      ["Do you offer maintenance too?", "Minor property tasks may be available when legally permitted and when they do not require a contractor license or permit. Plumbing, electrical, HVAC, roofing, structural and other licensed work are not offered."],
+      ["Do you offer painting or demolition too?", "Painting touch-ups and selective non-structural tear-out may be reviewed as separate services. RRC is not currently a licensed contractor, so only work legally permitted without a contractor license or permit is accepted. Plumbing, electrical, HVAC, roofing, hazardous-material and structural work are not offered."],
     ],
     quoteEyebrow: "Ready when you are",
     quoteTitle: "Start with a few details. Finish with a clearer space.",
@@ -168,6 +186,24 @@ const pageCopy = {
     servicesBody:
       "El retiro residencial es apenas el comienzo. RRC también ayuda a landlords, property managers, Realtors e inversionistas a avanzar una propiedad.",
     explore: "Ver servicio",
+    additionalEyebrow: "Servicios adicionales para propiedades",
+    additionalTitle: "También pregúntale a RRC por el siguiente paso.",
+    additionalBody:
+      "La pintura y la demolición selectiva pueden revisarse como servicios separados para turnovers, limpiezas o mejoras de una propiedad.",
+    additionalServices: [
+      [
+        "Pintura y retoques para turnovers",
+        "Puede haber disponibilidad para pintura interior o exterior después de revisar superficies, materiales, tamaño y requisitos de licencia.",
+        "Preguntar por pintura",
+      ],
+      [
+        "Demolición selectiva y tear-out",
+        "Puede haber disponibilidad para tear-out no estructural después de revisar servicios, materiales, disposición, permisos y requisitos de licencia.",
+        "Preguntar por demolición",
+      ],
+    ],
+    additionalNotice:
+      "RRC actualmente no es un contratista con licencia. Estos servicios se aceptan únicamente cuando el alcance confirmado sea legalmente permitido sin licencia ni permiso.",
     propertyEyebrow: "La diferencia de RRC",
     propertyTitle: "Más que recoger. Una entrega más limpia.",
     propertyBody:
@@ -178,7 +214,7 @@ const pageCopy = {
       "Barrido final del área despejada",
       "Fotos de antes y después cuando se soliciten",
       "Seguimiento organizado con LeadPrime",
-      "Pendientes menores permitidos cotizados por separado",
+      "Pintura, retoques y tear-out selectivo revisados por separado",
     ],
     propertyCta: "Solicitar un Property Reset",
     partnersEyebrow: "Para profesionales de propiedades",
@@ -216,7 +252,7 @@ const pageCopy = {
       ["¿Puedo enviar fotos en lugar de esperar un estimado en persona?", "Sí. Envía fotos amplias de todo lo que se va, además del camino hacia el truck o trailer. RRC puede confirmar el alcance final al llegar."],
       ["¿Qué artículos no se aceptan?", "RRC no acepta materiales peligrosos o regulados como asbestos, químicos, combustible, pintura mojada, desechos médicos o líquidos desconocidos. Pregunta antes de agendar baterías, llantas, refrigerantes, concreto o material muy pesado."],
       ["¿Trabajan fuera de Sacramento?", "Sí, puede haber servicio dentro de aproximadamente 50 millas. Los viajes largos pueden requerir un mínimo mayor y se confirman por dirección."],
-      ["¿También ofrecen mantenimiento?", "Algunos trabajos menores pueden estar disponibles cuando sean legalmente permitidos y no requieran licencia o permiso. No se ofrece plomería, electricidad, HVAC, roofing, trabajo estructural u otros servicios con licencia."],
+      ["¿También ofrecen pintura o demolición?", "Los retoques de pintura y el tear-out selectivo no estructural pueden revisarse como servicios separados. RRC actualmente no es un contratista con licencia, así que solo acepta trabajo legalmente permitido sin licencia ni permiso. No se ofrece plomería, electricidad, HVAC, roofing, materiales peligrosos ni trabajo estructural."],
     ],
     quoteEyebrow: "Cuando estés listo",
     quoteTitle: "Empieza con algunos detalles. Termina con un espacio más limpio.",
@@ -431,6 +467,28 @@ export default function HomePage({ language }: { language: Locale }) {
                   </div>
                 </article>
               ))}
+            </div>
+            <div className="secondary-services">
+              <div className="secondary-services-heading">
+                <div>
+                  <p className="eyebrow">{t.additionalEyebrow}</p>
+                  <h3>{t.additionalTitle}</h3>
+                </div>
+                <p>{t.additionalBody}</p>
+              </div>
+              <div className="secondary-service-grid">
+                {t.additionalServices.map(([title, body, cta], index) => (
+                  <article key={title}>
+                    <span className="secondary-service-number">0{index + 1}</span>
+                    <div>
+                      <h4>{title}</h4>
+                      <p>{body}</p>
+                      <a className="text-link" href="#quote">{cta} <span>→</span></a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <p className="secondary-service-notice">{t.additionalNotice}</p>
             </div>
           </div>
         </section>

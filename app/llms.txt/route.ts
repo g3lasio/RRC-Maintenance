@@ -30,6 +30,8 @@ Languages: English and Spanish
 
 ${serviceLines}
 
+Painting touch-ups and selective non-structural tear-out may be reviewed as additional property services. Availability is confirmed only after the scope, materials, utilities, disposal, permit and contractor-license requirements are reviewed.
+
 ## Service areas
 
 ${areaLines}
@@ -42,7 +44,7 @@ Customers can call, text job photos or use the website quote form. The form acce
 
 - RRC does not accept hazardous or regulated materials such as asbestos, chemicals, fuel, wet paint, medical waste or unknown liquids.
 - Hauling availability depends on local collection and transportation requirements.
-- RRC is not a licensed contractor. Maintenance is limited to minor work legally permitted without a contractor license or permit.
+- RRC is not currently a licensed contractor. Painting, maintenance and selective tear-out are limited to work legally permitted without a contractor license or permit.
 - Website photography is representative and is not presented as a portfolio of completed RRC jobs.
 
 ## Helpful pages

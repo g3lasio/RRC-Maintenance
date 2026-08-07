@@ -111,6 +111,11 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(english, /lp_wid_7c6eba12d71608084e7147734368398423c5da64/);
   assert.match(english, /name="preferredTime"/);
   assert.match(english, /Commercial cleanout/);
+  assert.match(english, /class="language-toggle"/);
+  assert.match(english, /href="tel:\+19167755412"/);
+  assert.match(english, /Painting &amp; turnover touch-ups/);
+  assert.match(english, /Selective demolition &amp; tear-out/);
+  assert.match(english, /pattern="\\\(\[0-9\]\{3\}\\\) \[0-9\]\{3\}-\[0-9\]\{4\}"/);
   assert.match(english, /Representative scenes created to explain the service/);
   assert.doesNotMatch(english, /name="robots" content="noindex/i);
 
@@ -175,13 +180,34 @@ test("quote API rejects malformed requests without contacting LeadPrime", async 
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
+test("quote API requires the server-only LeadPrime runtime binding", async () => {
+  const response = await request("/api/quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "RRC Binding QA",
+      phone: "(916) 555-0110",
+      city: "Sacramento",
+      service: "Property cleanout",
+      details: "Runtime binding validation without an external submission.",
+      consent: true,
+      companyWebsite: "",
+      language: "en",
+    }),
+  });
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    error: "Service unavailable",
+  });
+});
+
 test("quote API maps a valid request to the LeadPrime webhook", async () => {
   const originalFetch = globalThis.fetch;
-  const originalWebhookUrl = process.env.LEADPRIME_WEBHOOK_URL;
   let capturedUrl = "";
   let capturedInit;
 
-  process.env.LEADPRIME_WEBHOOK_URL = "https://leadprime.invalid/test-webhook";
   globalThis.fetch = async (input, init) => {
     capturedUrl = String(input);
     capturedInit = init;
@@ -211,15 +237,22 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
           sourceUrl: "https://example.com/services/property-cleanouts",
         }),
       },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+      },
     );
 
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true });
-    assert.equal(capturedUrl, "https://leadprime.invalid/test-webhook");
+    assert.equal(
+      capturedUrl,
+      "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+    );
     assert.equal(capturedInit.method, "POST");
     const payload = JSON.parse(capturedInit.body);
     assert.equal(payload.name, "RRC Integration QA");
-    assert.equal(payload.phone, "(916) 555-0110");
+    assert.equal(payload.phone, "+19165550110");
     assert.equal(payload.lead_source, "RRC Website Quote Form");
     assert.equal(payload.preferred_language, "en");
     assert.equal(payload.consent_to_sms, true);
@@ -227,13 +260,9 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
     assert.equal(payload.metadata.requested_service, "Property or rental cleanout");
     assert.equal(payload.metadata.preferred_date, "2026-08-15");
     assert.equal(payload.metadata.preferred_time, "8:00–11:00 AM");
+    assert.equal(payload.metadata.phone_display, "(916) 555-0110");
     assert.match(payload.notes, /Preferred arrival window: 8:00–11:00 AM/);
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalWebhookUrl === undefined) {
-      delete process.env.LEADPRIME_WEBHOOK_URL;
-    } else {
-      process.env.LEADPRIME_WEBHOOK_URL = originalWebhookUrl;
-    }
   }
 });

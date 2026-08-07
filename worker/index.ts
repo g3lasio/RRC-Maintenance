@@ -4,6 +4,7 @@ import handler from "vinext/server/app-router-entry";
 
 interface Env {
   ASSETS: Fetcher;
+  LEADPRIME_WEBHOOK_URL?: string;
   DB: D1Database;
   IMAGES: {
     input(stream: ReadableStream): {
@@ -28,6 +29,15 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // Vinext server routes read Node-style environment variables. Sites injects
+    // secrets as Worker bindings, so bridge this server-only value at request
+    // time instead of baking it into the client bundle or source repository.
+    if (env.LEADPRIME_WEBHOOK_URL) {
+      process.env.LEADPRIME_WEBHOOK_URL = env.LEADPRIME_WEBHOOK_URL;
+    } else {
+      delete process.env.LEADPRIME_WEBHOOK_URL;
+    }
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];

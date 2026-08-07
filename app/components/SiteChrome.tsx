@@ -10,9 +10,10 @@ const navCopy = {
     results: "Before & After",
     quote: "Get a Quote",
     text: "Text Photos",
-    language: "ES",
     languageLabel: "Ver sitio en español",
+    call: "Call",
     local: "Serving Greater Sacramento",
+    bilingual: "English & Spanish service",
   },
   es: {
     services: "Servicios",
@@ -21,9 +22,10 @@ const navCopy = {
     results: "Antes y después",
     quote: "Cotización",
     text: "Enviar fotos",
-    language: "EN",
     languageLabel: "View website in English",
+    call: "Llamar",
     local: "Sirviendo el área de Sacramento",
+    bilingual: "Servicio en English y español",
   },
 };
 
@@ -39,13 +41,7 @@ export function SiteHeader({ language, alternateHref }: { language: Locale; alte
       <div className="utility-bar">
         <div className="container utility-inner">
           <span>{t.local}</span>
-          <div>
-            <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
-            <span className="utility-divider">•</span>
-            <Link href={languageHref} aria-label={t.languageLabel}>
-              {t.language}
-            </Link>
-          </div>
+          <span>{t.bilingual}</span>
         </div>
       </div>
       <header className="site-header">
@@ -67,8 +63,22 @@ export function SiteHeader({ language, alternateHref }: { language: Locale; alte
             <Link href={`${home}#results`}>{t.results}</Link>
           </nav>
           <div className="header-actions">
-            <a className="header-text-link" href={smsHref(language)}>
-              {t.text}
+            <a
+              className="language-toggle"
+              href={languageHref}
+              aria-label={t.languageLabel}
+              title={t.languageLabel}
+            >
+              <span className={language === "en" ? "is-active" : undefined}>EN</span>
+              <span className={language === "es" ? "is-active" : undefined}>ES</span>
+            </a>
+            <a
+              className="button button-call header-call"
+              href={PHONE_TEL}
+              aria-label={`${t.call} RRC ${PHONE_DISPLAY}`}
+            >
+              <span className="call-label">{t.call}</span>
+              <span className="call-number">{PHONE_DISPLAY}</span>
             </a>
             <Link className="button button-dark header-quote" href={`${home}#quote`}>
               {t.quote}
@@ -89,7 +99,7 @@ const footerCopy = {
     quote: "Quote",
     privacy: "Privacy",
     terms: "Terms",
-    legal: "RRC Maintenance & Hauling LLC. Hauling availability depends on address, material type and local requirements. RRC is not a licensed contractor; maintenance is limited to work legally permitted without a contractor license. No hazardous waste.",
+    legal: "RRC Maintenance & Hauling LLC. Hauling availability depends on address, material type and local requirements. RRC is not currently a licensed contractor; painting, selective tear-out and maintenance are limited to work legally permitted without a contractor license or permit. No hazardous waste.",
   },
   es: {
     body: "Hauling, limpieza de propiedades y apoyo práctico en el área de Sacramento.",
@@ -99,7 +109,7 @@ const footerCopy = {
     quote: "Cotización",
     privacy: "Privacidad",
     terms: "Términos",
-    legal: "RRC Maintenance & Hauling LLC. La disponibilidad de hauling depende de la dirección, el material y las reglas locales. RRC no es un contratista con licencia; el mantenimiento se limita a trabajos legalmente permitidos sin licencia de contratista. No se aceptan residuos peligrosos.",
+    legal: "RRC Maintenance & Hauling LLC. La disponibilidad de hauling depende de la dirección, el material y las reglas locales. RRC actualmente no es un contratista con licencia; la pintura, el tear-out selectivo y el mantenimiento se limitan a trabajo legalmente permitido sin licencia ni permiso. No se aceptan residuos peligrosos.",
   },
 };
 

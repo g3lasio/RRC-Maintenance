@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import { Locale, PHONE_DISPLAY, PHONE_TEL, smsHref } from "../lib/site-data";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
@@ -13,6 +13,7 @@ const copy = {
     subtitle: "Share the basics now. After submitting, text your photos to RRC for the fastest review.",
     name: "Your name",
     phone: "Mobile number",
+    phonePlaceholder: "(916) 555-0123",
     city: "City or ZIP code",
     service: "What do you need?",
     choose: "Choose a service",
@@ -41,6 +42,7 @@ const copy = {
     subtitle: "Comparte los detalles básicos. Al enviar, podrás mandar tus fotos por texto para una revisión más rápida.",
     name: "Tu nombre",
     phone: "Número móvil",
+    phonePlaceholder: "(916) 555-0123",
     city: "Ciudad o código ZIP",
     service: "¿Qué servicio necesitas?",
     choose: "Escoge un servicio",
@@ -74,6 +76,8 @@ const serviceOptions = {
     "Yard debris removal",
     "Property Reset for a rental",
     "Minor property maintenance",
+    "Painting / touch-ups (scope review)",
+    "Selective demolition / tear-out (scope review)",
     "Not sure yet",
   ],
   es: [
@@ -84,13 +88,30 @@ const serviceOptions = {
     "Retiro de residuos de jardín",
     "Property Reset para una renta",
     "Mantenimiento menor",
+    "Pintura / retoques (sujeto a revisión)",
+    "Demolición selectiva / tear-out (sujeto a revisión)",
     "Todavía no estoy seguro",
   ],
 };
 
+export function formatUsPhone(value: string) {
+  const rawDigits = value.replace(/\D/g, "");
+  const digits = (rawDigits.startsWith("1") ? rawDigits.slice(1) : rawDigits).slice(0, 10);
+
+  if (!digits) return "";
+  if (digits.length <= 3) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
 export default function QuoteForm({ language }: { language: Locale }) {
   const t = copy[language];
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [phone, setPhone] = useState("");
+
+  function handlePhoneChange(event: ChangeEvent<HTMLInputElement>) {
+    setPhone(formatUsPhone(event.target.value));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,6 +141,7 @@ export default function QuoteForm({ language }: { language: Locale }) {
 
       if (!response.ok) throw new Error("Request failed");
       form.reset();
+      setPhone("");
       setStatus("success");
     } catch {
       setStatus("error");
@@ -166,8 +188,11 @@ export default function QuoteForm({ language }: { language: Locale }) {
             inputMode="tel"
             autoComplete="tel"
             required
-            minLength={10}
-            maxLength={24}
+            maxLength={14}
+            placeholder={t.phonePlaceholder}
+            pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}"
+            value={phone}
+            onChange={handlePhoneChange}
             aria-describedby="quote-form-status"
           />
         </label>

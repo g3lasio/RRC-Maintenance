@@ -42,7 +42,7 @@ const shared = {
     notAccepted:
       "Hazardous or regulated material is not accepted, including asbestos, chemicals, fuel, wet paint, medical waste and unknown liquids. Batteries, tires, refrigerants, concrete and very heavy materials require advance confirmation.",
     maintenanceNotice:
-      "RRC is not a licensed contractor. Maintenance is limited to legally permitted minor work that does not require a contractor license or permit. Plumbing, electrical, HVAC, roofing, structural and other licensed work are not offered.",
+      "RRC is not currently a licensed contractor. Painting and selective tear-out are accepted only after scope review and only when the work is legally permitted without a contractor license or permit. Plumbing, electrical, HVAC, roofing, hazardous-material and structural work are not offered.",
     areaIntro: "Hauling and cleanout support in",
     commonNeeds: "Common requests in this area",
     nearbyCommunities: "Nearby communities",
@@ -82,7 +82,7 @@ const shared = {
     notAccepted:
       "No se aceptan materiales peligrosos o regulados, incluyendo asbestos, químicos, combustible, pintura mojada, desechos médicos y líquidos desconocidos. Baterías, llantas, refrigerantes, concreto y materiales muy pesados requieren confirmación previa.",
     maintenanceNotice:
-      "RRC no es un contratista con licencia. El mantenimiento se limita a trabajos menores legalmente permitidos que no requieren licencia ni permiso. No se ofrece plomería, electricidad, HVAC, roofing, trabajo estructural u otros servicios con licencia.",
+      "RRC actualmente no es un contratista con licencia. La pintura y el tear-out selectivo se aceptan únicamente después de revisar el alcance y cuando el trabajo sea legalmente permitido sin licencia ni permiso. No se ofrece plomería, electricidad, HVAC, roofing, materiales peligrosos ni trabajo estructural.",
     areaIntro: "Hauling y limpieza de propiedades en",
     commonNeeds: "Solicitudes comunes en esta área",
     nearbyCommunities: "Comunidades cercanas",

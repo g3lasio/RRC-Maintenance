@@ -44,6 +44,36 @@ function cleanSourceUrl(value: unknown) {
   }
 }
 
+function normalizeUsPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const localDigits = digits.length === 11 && digits.startsWith("1")
+    ? digits.slice(1)
+    : digits;
+
+  if (localDigits.length !== 10) return null;
+
+  return {
+    e164: `+1${localDigits}`,
+    display: `(${localDigits.slice(0, 3)}) ${localDigits.slice(3, 6)}-${localDigits.slice(6)}`,
+  };
+}
+
+function getWebhookUrl() {
+  const value = process.env.LEADPRIME_WEBHOOK_URL;
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    const isLeadPrimeWebhook =
+      url.protocol === "https:" &&
+      url.hostname === "leadprime.chyrris.com" &&
+      url.pathname.startsWith("/api/leads/webhook/wh_");
+    return isLeadPrimeWebhook ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: NextRequest) {
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.toLowerCase().startsWith("application/json")) {
@@ -77,13 +107,11 @@ export async function POST(request: NextRequest) {
   const language = payload.language === "es" ? "es" : "en";
   const sourceUrl = cleanSourceUrl(payload.sourceUrl);
   const consent = payload.consent === true;
-  const phoneDigits = phone.replace(/\D/g, "");
+  const normalizedPhone = normalizeUsPhone(phone);
 
   if (
     !name ||
-    !phone ||
-    phoneDigits.length < 10 ||
-    phoneDigits.length > 15 ||
+    !normalizedPhone ||
     !city ||
     !service ||
     !details ||
@@ -92,7 +120,7 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, error: "Missing or invalid required fields" }, 400);
   }
 
-  const webhookUrl = process.env.LEADPRIME_WEBHOOK_URL;
+  const webhookUrl = getWebhookUrl();
   if (!webhookUrl) {
     return json({ ok: false, error: "Service unavailable" }, 503);
   }
@@ -116,7 +144,7 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         name,
-        phone,
+        phone: normalizedPhone.e164,
         city,
         service,
         message: notes,
@@ -132,19 +160,26 @@ export async function POST(request: NextRequest) {
           preferred_date: preferredDate || null,
           preferred_time: preferredTime || null,
           language,
+          phone_display: normalizedPhone.display,
         },
       }),
       cache: "no-store",
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(12_000),
     });
 
     if (!upstream.ok) {
+      console.error("LeadPrime webhook rejected quote request", {
+        status: upstream.status,
+      });
       return json({ ok: false, error: "Lead service rejected request" }, 502);
     }
 
     return json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("LeadPrime webhook request failed", {
+      reason: error instanceof Error ? error.name : "unknown",
+    });
     return json({ ok: false, error: "Lead service unavailable" }, 502);
   }
 }
