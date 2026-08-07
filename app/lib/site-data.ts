@@ -48,7 +48,7 @@ export const services: Service[] = [
         "Barrido final del área despejada",
       ],
     },
-    image: "/images/rrc-hero-hauling.webp",
+    image: "/images/rrc-hero-hauling-v2.webp",
     imageAlt: {
       en: "Professional hauling crew loading household items at a Sacramento-area home",
       es: "Equipo profesional retirando artículos de una casa del área de Sacramento",
@@ -56,24 +56,24 @@ export const services: Service[] = [
   },
   {
     slug: "property-cleanouts",
-    shortTitle: { en: "Property Cleanouts", es: "Limpieza de propiedades" },
+    shortTitle: { en: "Move-Out & Property Cleanouts", es: "Cleanouts de mudanza y propiedad" },
     title: {
-      en: "Rental, Estate & Property Cleanouts",
-      es: "Limpieza de rentas, estates y propiedades",
+      en: "Move-Out, Eviction & Property Cleanouts",
+      es: "Cleanouts por mudanza, desalojo y de propiedades",
     },
     summary: {
-      en: "A coordinated cleanout for rentals, estates, garages and homes that need to be ready for their next chapter.",
-      es: "Un proceso coordinado para vaciar rentas, estates, garajes y casas que necesitan quedar listas para lo que sigue.",
+      en: "A coordinated cleanout for move-outs, abandoned rental items, estates, garages and homes that need a clean handoff.",
+      es: "Un cleanout coordinado para mudanzas, artículos abandonados en rentas, estates, garajes y casas que necesitan una entrega limpia.",
     },
     details: {
       en: [
-        "Rental move-outs and turnover cleanouts",
+        "Move-outs, abandoned rental items and turnover cleanouts",
         "Estate, garage and storage cleanouts",
         "Before-and-after completion photos upon request",
         "Recurring scheduling for property professionals",
       ],
       es: [
-        "Limpieza después de mudanzas y turnovers",
+        "Mudanzas, artículos abandonados y entregas entre inquilinos",
         "Estates, garajes y espacios de almacenamiento",
         "Fotos de antes y después cuando se soliciten",
         "Servicio recurrente para profesionales de propiedades",
@@ -83,6 +83,37 @@ export const services: Service[] = [
     imageAlt: {
       en: "Residential garage cleanout in progress",
       es: "Limpieza residencial de garaje en proceso",
+    },
+  },
+  {
+    slug: "commercial-cleanouts",
+    shortTitle: { en: "Commercial Cleanouts", es: "Cleanouts comerciales" },
+    title: {
+      en: "Small Commercial & Office Cleanouts",
+      es: "Cleanouts de oficinas y espacios comerciales pequeños",
+    },
+    summary: {
+      en: "Clear approved furniture, shelving, boxes and tenant-left items from offices, backrooms and small commercial spaces.",
+      es: "Retiramos muebles, estantes, cajas y artículos permitidos que quedaron en oficinas, bodegas y espacios comerciales pequeños.",
+    },
+    details: {
+      en: [
+        "Office, backroom and small retail cleanouts",
+        "Approved furniture, shelving, boxes and loose items",
+        "Completion photos available upon request",
+        "Address, access and material confirmed before scheduling",
+      ],
+      es: [
+        "Cleanouts de oficinas, bodegas y locales pequeños",
+        "Muebles, estantes, cajas y artículos permitidos",
+        "Fotos del resultado disponibles cuando se soliciten",
+        "Dirección, acceso y material confirmados antes de agendar",
+      ],
+    },
+    image: "/images/results/commercial-cleanout-before-after.webp",
+    imageAlt: {
+      en: "Representative commercial backroom shown before and after a cleanout",
+      es: "Bodega comercial representativa mostrada antes y después de un cleanout",
     },
   },
   {
@@ -110,7 +141,7 @@ export const services: Service[] = [
         "Cotización según fotos, acceso y cantidad",
       ],
     },
-    image: "/images/rrc-hero-hauling.webp",
+    image: "/images/furniture-appliance-removal.webp",
     imageAlt: {
       en: "Crew carefully loading unwanted furniture",
       es: "Equipo cargando muebles con cuidado",
@@ -230,8 +261,8 @@ export const cities: City[] = [
       es: "Coordinación de hauling y limpieza de propiedades para casas, rentas y profesionales en Sacramento, sujeto a disponibilidad por dirección y material.",
     },
     localNeeds: {
-      en: ["Rental turnover cleanouts", "Garage and move-out pickups", "Furniture and bulky-item removal"],
-      es: ["Limpieza de turnovers", "Retiros de garaje y mudanza", "Retiro de muebles y artículos grandes"],
+      en: ["Rental turnover cleanouts", "Small commercial and office cleanouts", "Furniture and bulky-item removal"],
+      es: ["Cleanouts de turnovers", "Cleanouts de oficinas y espacios comerciales pequeños", "Retiro de muebles y artículos grandes"],
     },
     nearby: ["South Sacramento", "Pocket-Greenhaven", "North Natomas", "Arden-Arcade"],
   },
@@ -258,8 +289,8 @@ export const cities: City[] = [
       es: "Limpieza de propiedades y hauling para casas, rentas, garajes y espacios por renovar en Rancho Cordova.",
     },
     localNeeds: {
-      en: ["Rental and garage cleanouts", "Approved renovation debris", "Property Reset documentation"],
-      es: ["Limpieza de rentas y garajes", "Residuos de renovación permitidos", "Documentación de Property Reset"],
+      en: ["Rental and garage cleanouts", "Small office and commercial cleanouts", "Property Reset documentation"],
+      es: ["Cleanouts de rentas y garajes", "Cleanouts de oficinas y locales pequeños", "Documentación de Property Reset"],
     },
     nearby: ["Mather", "Gold River", "Anatolia", "Rosemont"],
   },
@@ -314,8 +345,8 @@ export const cities: City[] = [
       es: "Coordinación ágil de hauling y limpieza de rentas para hogares y propiedades de inversión en West Sacramento.",
     },
     localNeeds: {
-      en: ["Rental turnover cleanouts", "Furniture and appliance pickup", "Contractor cleanup coordination"],
-      es: ["Limpieza de turnovers", "Retiro de muebles y electrodomésticos", "Coordinación de cleanup para contratistas"],
+      en: ["Rental turnover cleanouts", "Furniture and appliance pickup", "Small commercial cleanouts"],
+      es: ["Cleanouts de turnovers", "Retiro de muebles y electrodomésticos", "Cleanouts comerciales pequeños"],
     },
     nearby: ["Southport", "Broderick", "Bryte", "Clarksburg"],
   },

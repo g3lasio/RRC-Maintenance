@@ -19,21 +19,50 @@ import {
 
 const pageCopy = {
   en: {
-    heroEyebrow: "Local hauling • English & Spanish",
-    heroTitle: "Clear the clutter. Get the property ready for what comes next.",
+    heroEyebrow: "Sacramento hauling • Cleanouts • English & Spanish",
+    heroTitle: "Hauling and cleanouts that leave the space ready.",
     heroBody:
-      "From one bulky item to a full rental cleanout, RRC removes unwanted items, sweeps the cleared space and keeps you updated from quote to completion.",
-    textPhotos: "Text photos for a fast quote",
+      "Send photos, get a clear scope and choose a preferred service window. RRC loads approved items, sweeps the cleared area and keeps you updated from quote to completion.",
+    textPhotos: "Get an estimate from photos",
     call: `Call ${PHONE_DISPLAY}`,
     availability: "Appointments across Greater Sacramento • Service confirmed by address and material",
     proof: [
       ["01", "Send photos", "Show us the items and access."],
       ["02", "Confirm the scope", "Know what is included before loading."],
-      ["03", "Schedule pickup", "Choose an available service window."],
+      ["03", "Choose date + time", "Request a preferred service window."],
       ["04", "Reclaim the space", "We load and sweep the cleared area."],
     ],
+    resultsEyebrow: "See what changes",
+    resultsTitle: "The result should be easy to picture before you book.",
+    resultsBody:
+      "These representative examples show the kind of handoff RRC is built around: permitted items removed, the cleared area swept and the next step made easier.",
+    before: "Before",
+    after: "After",
+    results: [
+      [
+        "Commercial cleanout",
+        "Backroom and small commercial spaces",
+        "Clear abandoned fixtures, furniture, boxes and approved debris before a turnover, renovation or new tenant.",
+        "Representative commercial backroom shown before and after a cleanout",
+      ],
+      [
+        "Move-out & eviction cleanout",
+        "Rentals that need a clean handoff",
+        "Coordinate removal of abandoned household items, then document the cleared and swept space when requested.",
+        "Representative apartment living room shown before and after a move-out cleanout",
+      ],
+      [
+        "Garage reset",
+        "Make a crowded space usable again",
+        "Remove accumulated household items and approved yard material without turning the process into another project.",
+        "Representative residential garage shown before and after a cleanout",
+      ],
+    ],
+    resultsNote:
+      "Representative scenes created to explain the service. They are not customer project photos or a guarantee of identical results.",
+    resultsCta: "Show RRC my job",
     servicesEyebrow: "What RRC handles",
-    servicesTitle: "Hauling first. Property-ready results.",
+    servicesTitle: "Start with what needs to go.",
     servicesBody:
       "Residential pickup is only the beginning. RRC also helps landlords, property managers, Realtors and investors move a property forward.",
     explore: "View service",
@@ -60,14 +89,6 @@ const pageCopy = {
       ["Contractors", "Approved jobsite material pickup and cleanup coordination based on local requirements."],
     ],
     partnerCta: "Talk about recurring service",
-    processEyebrow: "Simple from the first text",
-    processTitle: "A quote process made for real jobs.",
-    processSteps: [
-      ["Text the photos", "Send wide photos of the items, access path and any stairs."],
-      ["Share the address", "Tell us the city or ZIP, desired date and what needs to be removed."],
-      ["Review the quote", "RRC confirms the scope, availability and what is not included."],
-      ["Approve and schedule", "Choose a service window and receive updates by call or text."],
-    ],
     areasEyebrow: "Up to about 50 miles",
     areasTitle: "Built around Greater Sacramento.",
     areasBody:
@@ -81,6 +102,11 @@ const pageCopy = {
     aboutBody:
       "RRC Maintenance & Hauling is a Sacramento-based, locally operated company focused on respectful service, practical solutions and a clean handoff. You get one direct number for questions, photos, scheduling and updates.",
     aboutPoints: ["English & Spanish", "Call or text the same number", "Residential and property-professional service"],
+    aboutStats: [
+      ["1", "direct number from quote to completion"],
+      ["2", "languages: English and Spanish"],
+      ["~50", "miles considered for scheduled jobs"],
+    ],
     faqEyebrow: "Common questions",
     faqTitle: "Know what to expect before pickup day.",
     faqs: [
@@ -95,21 +121,50 @@ const pageCopy = {
     quoteBody: "Request a quote online, call directly or text photos of the job.",
   },
   es: {
-    heroEyebrow: "Hauling local • English & Spanish",
-    heroTitle: "Quitamos lo que estorba y dejamos el espacio listo para lo que sigue.",
+    heroEyebrow: "Hauling en Sacramento • Cleanouts • English & Spanish",
+    heroTitle: "Hauling y cleanouts que dejan el espacio listo.",
     heroBody:
-      "Desde un artículo grande hasta la limpieza completa de una renta, RRC retira, barre el área despejada y te mantiene informado desde la cotización hasta terminar.",
-    textPhotos: "Enviar fotos para una cotización rápida",
+      "Envía fotos, recibe un alcance claro y solicita la fecha y horario que prefieres. RRC carga artículos permitidos, barre el área despejada y te mantiene informado hasta terminar.",
+    textPhotos: "Cotizar con mis fotos",
     call: `Llamar al ${PHONE_DISPLAY}`,
     availability: "Citas en el área de Sacramento • Servicio confirmado por dirección y material",
     proof: [
       ["01", "Envía fotos", "Muéstranos los artículos y el acceso."],
       ["02", "Confirma el alcance", "Sabrás qué incluye antes de cargar."],
-      ["03", "Agenda el retiro", "Escoge un horario disponible."],
+      ["03", "Escoge fecha + hora", "Solicita el horario que prefieres."],
       ["04", "Recupera el espacio", "Cargamos y barremos el área despejada."],
     ],
+    resultsEyebrow: "Mira lo que cambia",
+    resultsTitle: "El resultado debe ser fácil de imaginar antes de contratar.",
+    resultsBody:
+      "Estos ejemplos representativos muestran la entrega que busca RRC: retirar artículos permitidos, barrer el área despejada y facilitar el siguiente paso.",
+    before: "Antes",
+    after: "Después",
+    results: [
+      [
+        "Cleanout comercial",
+        "Bodegas y espacios comerciales pequeños",
+        "Retiro de mobiliario, cajas y residuos permitidos antes de entregar el local, remodelarlo o recibir a un nuevo inquilino.",
+        "Bodega comercial representativa mostrada antes y después de un cleanout",
+      ],
+      [
+        "Cleanout por mudanza o desalojo",
+        "Rentas que necesitan una entrega limpia",
+        "Coordinamos el retiro de artículos abandonados y documentamos el espacio despejado y barrido cuando se solicita.",
+        "Sala de apartamento representativa mostrada antes y después de un cleanout por mudanza",
+      ],
+      [
+        "Cleanout de garaje",
+        "Recupera un espacio lleno",
+        "Retiramos artículos acumulados y material de jardín permitido sin convertirlo en otro proyecto para ti.",
+        "Garaje residencial representativo mostrado antes y después de un cleanout",
+      ],
+    ],
+    resultsNote:
+      "Escenas representativas creadas para explicar el servicio. No son fotos de clientes ni garantizan resultados idénticos.",
+    resultsCta: "Mostrarle mi trabajo a RRC",
     servicesEyebrow: "Lo que RRC resuelve",
-    servicesTitle: "Hauling primero. La propiedad lista después.",
+    servicesTitle: "Empieza con lo que necesitas retirar.",
     servicesBody:
       "El retiro residencial es apenas el comienzo. RRC también ayuda a landlords, property managers, Realtors e inversionistas a avanzar una propiedad.",
     explore: "Ver servicio",
@@ -136,14 +191,6 @@ const pageCopy = {
       ["Contratistas", "Retiro de materiales permitidos y coordinación de cleanup según las reglas locales."],
     ],
     partnerCta: "Hablar de servicio recurrente",
-    processEyebrow: "Sencillo desde el primer mensaje",
-    processTitle: "Una cotización pensada para trabajos reales.",
-    processSteps: [
-      ["Envía las fotos", "Manda fotos amplias de los artículos, el acceso y cualquier escalera."],
-      ["Comparte la dirección", "Indica la ciudad o ZIP, la fecha deseada y qué se necesita retirar."],
-      ["Revisa la cotización", "RRC confirma alcance, disponibilidad y lo que no está incluido."],
-      ["Aprueba y agenda", "Escoge el horario y recibe actualizaciones por llamada o texto."],
-    ],
     areasEyebrow: "Hasta aproximadamente 50 millas",
     areasTitle: "Construido alrededor de Sacramento.",
     areasBody:
@@ -157,6 +204,11 @@ const pageCopy = {
     aboutBody:
       "RRC Maintenance & Hauling es una compañía local con base en Sacramento, enfocada en servicio respetuoso, soluciones prácticas y una entrega limpia. Usas un solo número para preguntas, fotos, citas y actualizaciones.",
     aboutPoints: ["English & Spanish", "Llamadas y textos al mismo número", "Servicio residencial y para profesionales"],
+    aboutStats: [
+      ["1", "número directo desde cotización hasta terminar"],
+      ["2", "idiomas: inglés y español"],
+      ["~50", "millas consideradas para trabajos programados"],
+    ],
     faqEyebrow: "Preguntas frecuentes",
     faqTitle: "Sabrás qué esperar antes del día del retiro.",
     faqs: [
@@ -171,6 +223,12 @@ const pageCopy = {
     quoteBody: "Solicita en línea, llama directamente o envía fotos por texto.",
   },
 };
+
+const resultImages = [
+  "/images/results/commercial-cleanout-before-after.webp",
+  "/images/results/moveout-cleanout-before-after.webp",
+  "/images/results/garage-cleanout-before-after.webp",
+];
 
 export default function HomePage({ language }: { language: Locale }) {
   const t = pageCopy[language];
@@ -187,9 +245,10 @@ export default function HomePage({ language }: { language: Locale }) {
         url: absoluteUrl("/"),
         logo: absoluteUrl("/images/rrc-logo.png"),
         image: [
-          absoluteUrl("/images/rrc-hero-hauling.webp"),
+          absoluteUrl("/images/rrc-hero-hauling-v2.webp"),
           absoluteUrl("/images/rrc-property-cleanout.webp"),
           absoluteUrl("/images/rrc-yard-debris-hauling.webp"),
+          ...resultImages.map((image) => absoluteUrl(image)),
         ],
         telephone: "+1-916-775-5412",
         description: t.heroBody,
@@ -262,7 +321,7 @@ export default function HomePage({ language }: { language: Locale }) {
       <main lang={language === "es" ? "es-US" : "en-US"}>
         <section className="hero">
           <div className="hero-media" aria-hidden="true">
-            <Image src="/images/rrc-hero-hauling.webp" alt="" fill priority unoptimized sizes="(max-width: 900px) 100vw, 58vw" />
+            <Image src="/images/rrc-hero-hauling-v2.webp" alt="" fill priority unoptimized sizes="(max-width: 900px) 100vw, 58vw" />
             <div className="hero-media-shade" />
           </div>
           <div className="container hero-inner">
@@ -295,6 +354,49 @@ export default function HomePage({ language }: { language: Locale }) {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section className="section results-section" id="results">
+          <div className="container">
+            <div className="section-heading split-heading results-heading">
+              <div>
+                <p className="eyebrow">{t.resultsEyebrow}</p>
+                <h2>{t.resultsTitle}</h2>
+              </div>
+              <div className="results-heading-copy">
+                <p>{t.resultsBody}</p>
+                <a className="text-link" href="#quote">
+                  {t.resultsCta} <span>→</span>
+                </a>
+              </div>
+            </div>
+            <div className="results-grid">
+              {t.results.map(([title, subtitle, body, alt], index) => (
+                <article className={`result-card ${index === 0 ? "result-card-featured" : ""}`} key={title}>
+                  <div className="result-card-image">
+                    <Image
+                      src={resultImages[index]}
+                      alt={alt}
+                      fill
+                      unoptimized
+                      sizes={index === 0 ? "(max-width: 760px) 100vw, 1180px" : "(max-width: 760px) 100vw, 580px"}
+                    />
+                    <div className="result-divider" aria-hidden="true" />
+                    <span className="result-label result-label-before">{t.before}</span>
+                    <span className="result-label result-label-after">{t.after}</span>
+                  </div>
+                  <div className="result-card-copy">
+                    <div>
+                      <p>{subtitle}</p>
+                      <h3>{title}</h3>
+                    </div>
+                    <p>{body}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="results-note">{t.resultsNote}</p>
           </div>
         </section>
 
@@ -386,24 +488,6 @@ export default function HomePage({ language }: { language: Locale }) {
           </div>
         </section>
 
-        <section className="section detailed-process">
-          <div className="container">
-            <div className="section-heading centered-heading">
-              <p className="eyebrow">{t.processEyebrow}</p>
-              <h2>{t.processTitle}</h2>
-            </div>
-            <div className="process-line">
-              {t.processSteps.map(([title, body], index) => (
-                <article key={title}>
-                  <div className="process-number">{index + 1}</div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="section areas-section" id="areas">
           <div className="container areas-grid">
             <div className="area-copy">
@@ -435,7 +519,14 @@ export default function HomePage({ language }: { language: Locale }) {
 
         <section className="about-band" id="about">
           <div className="container about-grid">
-            <div className="about-badge"><span>RRC</span><small>SACRAMENTO</small></div>
+            <div className="about-stats" aria-label={language === "es" ? "Datos del servicio" : "Service facts"}>
+              {t.aboutStats.map(([value, label]) => (
+                <div key={label}>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
             <div>
               <p className="eyebrow eyebrow-gold">{t.aboutEyebrow}</p>
               <h2>{t.aboutTitle}</h2>

@@ -37,6 +37,9 @@ export const metadata: Metadata = {
     "junk removal Sacramento",
     "property cleanouts",
     "rental cleanout",
+    "move out cleanout Sacramento",
+    "eviction cleanout Sacramento",
+    "commercial cleanout Sacramento",
     "furniture removal",
     "yard debris removal",
   ],
@@ -129,8 +132,8 @@ export default function RootLayout({
           data-theme="dark"
           data-agent-name="RRC Assistant"
           data-lang="auto"
-          data-greeting="Hi! Tell us what needs to go. ¡Hola! Cuéntanos qué necesitas retirar."
-          data-trigger="time:18"
+          data-greeting="Need a quote? Tell us what needs to go. ¿Necesitas cotización? Cuéntanos qué necesitas retirar."
+          data-trigger="time:120"
           referrerPolicy="strict-origin-when-cross-origin"
           defer
         />

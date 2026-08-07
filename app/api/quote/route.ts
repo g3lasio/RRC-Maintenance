@@ -7,6 +7,7 @@ type QuotePayload = {
   service?: unknown;
   details?: unknown;
   preferredDate?: unknown;
+  preferredTime?: unknown;
   consent?: unknown;
   companyWebsite?: unknown;
   language?: unknown;
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest) {
   const service = clean(payload.service, 120);
   const details = clean(payload.details, 1600);
   const preferredDate = clean(payload.preferredDate, 30);
+  const preferredTime = clean(payload.preferredTime, 60);
   const language = payload.language === "es" ? "es" : "en";
   const sourceUrl = cleanSourceUrl(payload.sourceUrl);
   const consent = payload.consent === true;
@@ -98,6 +100,7 @@ export async function POST(request: NextRequest) {
   const notes = [
     details,
     preferredDate ? `Preferred date: ${preferredDate}` : "",
+    preferredTime ? `Preferred arrival window: ${preferredTime}` : "",
     `City/ZIP: ${city}`,
     `Preferred language: ${language === "es" ? "Spanish" : "English"}`,
   ]
@@ -127,6 +130,7 @@ export async function POST(request: NextRequest) {
           city_or_zip: city,
           requested_service: service,
           preferred_date: preferredDate || null,
+          preferred_time: preferredTime || null,
           language,
         },
       }),

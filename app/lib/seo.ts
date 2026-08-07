@@ -7,7 +7,7 @@ export const DEFAULT_SITE_URL =
 export const SITE_URL = normalizeSiteUrl(
   process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
 );
-export const SOCIAL_IMAGE_PATH = "/images/rrc-hero-hauling.webp";
+export const SOCIAL_IMAGE_PATH = "/images/rrc-hero-hauling-v2.webp";
 export const SITE_UPDATED_AT = new Date("2026-08-07T00:00:00.000Z");
 
 function normalizeSiteUrl(value: string) {

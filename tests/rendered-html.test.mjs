@@ -8,6 +8,7 @@ const { default: worker } = await import(workerUrl.href);
 const serviceSlugs = [
   "junk-removal-hauling",
   "property-cleanouts",
+  "commercial-cleanouts",
   "furniture-appliance-removal",
   "yard-debris-removal",
   "property-reset",
@@ -72,8 +73,8 @@ async function request(path, init, extraEnv) {
   );
 }
 
-test("all 42 public HTML routes render successfully", async () => {
-  assert.equal(publicHtmlRoutes.length, 42);
+test("all 44 public HTML routes render successfully", async () => {
+  assert.equal(publicHtmlRoutes.length, 44);
 
   const responses = await Promise.all(
     publicHtmlRoutes.map((path) =>
@@ -108,6 +109,9 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(english, /"@type":"LocalBusiness"/);
   assert.match(english, /"@type":"FAQPage"/);
   assert.match(english, /lp_wid_7c6eba12d71608084e7147734368398423c5da64/);
+  assert.match(english, /name="preferredTime"/);
+  assert.match(english, /Commercial cleanout/);
+  assert.match(english, /Representative scenes created to explain the service/);
   assert.doesNotMatch(english, /name="robots" content="noindex/i);
 
   assert.match(spanish, /<main lang="es-US"/);
@@ -138,10 +142,11 @@ test("crawler and AI discovery endpoints expose the complete site", async () => 
 
   assert.equal(sitemapResponse.status, 200);
   const sitemap = await sitemapResponse.text();
-  assert.equal((sitemap.match(/<url>/g) || []).length, 42);
+  assert.equal((sitemap.match(/<url>/g) || []).length, 44);
   assert.match(sitemap, /hreflang="es-US"/);
   assert.match(sitemap, /\/areas\/sacramento/);
   assert.match(sitemap, /\/es\/servicios\/property-cleanouts/);
+  assert.match(sitemap, /\/services\/commercial-cleanouts/);
 
   assert.equal(llmsResponse.status, 200);
   const llms = await llmsResponse.text();
@@ -199,6 +204,7 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
           service: "Property or rental cleanout",
           details: "Automated mapping test; no external lead should be created.",
           preferredDate: "2026-08-15",
+          preferredTime: "8:00–11:00 AM",
           consent: true,
           companyWebsite: "",
           language: "en",
@@ -219,6 +225,9 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
     assert.equal(payload.consent_to_sms, true);
     assert.equal(payload.metadata.city_or_zip, "Sacramento 95824");
     assert.equal(payload.metadata.requested_service, "Property or rental cleanout");
+    assert.equal(payload.metadata.preferred_date, "2026-08-15");
+    assert.equal(payload.metadata.preferred_time, "8:00–11:00 AM");
+    assert.match(payload.notes, /Preferred arrival window: 8:00–11:00 AM/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalWebhookUrl === undefined) {

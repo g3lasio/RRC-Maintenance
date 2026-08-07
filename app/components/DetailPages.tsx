@@ -32,9 +32,9 @@ const shared = {
     processTitle: "Start with photos. Get a clear next step.",
     process: [
       ["Send photos", "Show the items, amount of material and access path."],
-      ["Confirm details", "Share the address, timing, stairs and any heavy items."],
+      ["Confirm details", "Share the address, preferred date, stairs and any heavy items."],
       ["Review the scope", "RRC confirms availability, inclusions and price before loading."],
-      ["Schedule service", "Choose an available window and receive updates by phone or text."],
+      ["Request a service window", "Choose a preferred date and arrival window; RRC confirms availability by phone or text."],
     ],
     cityTitle: "Service around Sacramento",
     cityBody: "Nearby work receives priority. Longer-distance appointments can require a larger job minimum.",
@@ -72,9 +72,9 @@ const shared = {
     processTitle: "Empieza con fotos. Recibe un siguiente paso claro.",
     process: [
       ["Envía fotos", "Muestra los artículos, la cantidad y el camino de acceso."],
-      ["Confirma detalles", "Comparte la dirección, fecha, escaleras y artículos pesados."],
+      ["Confirma detalles", "Comparte la dirección, fecha preferida, escaleras y artículos pesados."],
       ["Revisa el alcance", "RRC confirma disponibilidad, inclusiones y precio antes de cargar."],
-      ["Agenda el servicio", "Escoge un horario disponible y recibe actualizaciones por teléfono o texto."],
+      ["Solicita un horario", "Escoge fecha y horario preferidos; RRC confirma disponibilidad por teléfono o texto."],
     ],
     cityTitle: "Servicio alrededor de Sacramento",
     cityBody: "Los trabajos cercanos tienen prioridad. Las distancias mayores pueden requerir un mínimo más alto.",

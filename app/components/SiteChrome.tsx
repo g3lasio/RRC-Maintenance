@@ -7,7 +7,7 @@ const navCopy = {
     services: "Services",
     partners: "Property Pros",
     areas: "Service Area",
-    process: "How It Works",
+    results: "Before & After",
     quote: "Get a Quote",
     text: "Text Photos",
     language: "ES",
@@ -18,7 +18,7 @@ const navCopy = {
     services: "Servicios",
     partners: "Profesionales",
     areas: "Área de servicio",
-    process: "Cómo funciona",
+    results: "Antes y después",
     quote: "Cotización",
     text: "Enviar fotos",
     language: "EN",
@@ -64,7 +64,7 @@ export function SiteHeader({ language, alternateHref }: { language: Locale; alte
             <Link href={servicesHref}>{t.services}</Link>
             <Link href={`${home}#property-managers`}>{t.partners}</Link>
             <Link href={areasHref}>{t.areas}</Link>
-            <Link href={`${home}#process`}>{t.process}</Link>
+            <Link href={`${home}#results`}>{t.results}</Link>
           </nav>
           <div className="header-actions">
             <a className="header-text-link" href={smsHref(language)}>

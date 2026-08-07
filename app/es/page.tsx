@@ -3,9 +3,9 @@ import HomePage from "../components/HomePage";
 import { localizedMetadata } from "../lib/seo";
 
 export const metadata: Metadata = localizedMetadata({
-  title: "Hauling y limpieza de propiedades en Sacramento",
+  title: "Hauling y cleanouts residenciales y comerciales en Sacramento",
   description:
-    "RRC ofrece hauling, retiro de artículos, limpieza de rentas, muebles y residuos de jardín en el área de Sacramento. Llama o manda texto para cotizar.",
+    "RRC ofrece hauling, cleanouts por mudanza o desalojo, de rentas y espacios comerciales pequeños, retiro de muebles y property-ready cleanup en Sacramento.",
   language: "es",
   path: "/es",
   alternatePath: "/",

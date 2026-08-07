@@ -36,7 +36,7 @@ ${areaLines}
 
 ## How quotes work
 
-Customers can call, text job photos or use the website quote form. Quotes depend on the material, load size, access, labor, disposal cost and travel. Service is confirmed by exact address and material before scheduling.
+Customers can call, text job photos or use the website quote form. The form accepts a preferred date and arrival window; both remain requests until RRC confirms availability by call or text. Quotes depend on the material, load size, access, labor, disposal cost and travel. Service is confirmed by exact address and material before scheduling.
 
 ## Important limitations
 

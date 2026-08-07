@@ -16,17 +16,21 @@ const copy = {
     city: "City or ZIP code",
     service: "What do you need?",
     choose: "Choose a service",
-    description: "Items, access and timing",
+    description: "Items and access",
     descriptionPlaceholder: "Example: sofa and mattress in a first-floor garage; hoping for pickup Friday.",
     date: "Preferred date (optional)",
+    time: "Preferred arrival window (optional)",
+    timeChoose: "Choose a time window",
+    timeOptions: ["8:00–11:00 AM", "11:00 AM–2:00 PM", "2:00–5:00 PM", "Flexible / any time"],
+    scheduleNote: "Your date and time are a request. RRC confirms availability by call or text before the appointment.",
     consent: `I agree that RRC may call or text me about this request at the number provided. Message and data rates may apply. Consent is not a condition of purchase.`,
-    submit: "Request my quote",
+    submit: "Request date & quote",
     sending: "Sending…",
     privacy: "Your information is used only to respond to your service request.",
     privacyLink: "Privacy",
     termsLink: "Terms",
     successTitle: "Request received.",
-    successBody: "Now text your photos so RRC can review the job faster.",
+    successBody: "RRC will review your requested service window. Now text your photos so the job can be reviewed faster.",
     textPhotos: `Text photos to ${PHONE_DISPLAY}`,
     callInstead: "Call RRC instead",
     error: `We couldn't send the form. Please call or text ${PHONE_DISPLAY}.`,
@@ -40,17 +44,21 @@ const copy = {
     city: "Ciudad o código ZIP",
     service: "¿Qué servicio necesitas?",
     choose: "Escoge un servicio",
-    description: "Artículos, acceso y fecha",
+    description: "Artículos y acceso",
     descriptionPlaceholder: "Ejemplo: sofá y colchón en el garaje del primer piso; quisiera recogerlos el viernes.",
     date: "Fecha preferida (opcional)",
+    time: "Horario de llegada preferido (opcional)",
+    timeChoose: "Escoge un horario",
+    timeOptions: ["8:00–11:00 AM", "11:00 AM–2:00 PM", "2:00–5:00 PM", "Flexible / cualquier hora"],
+    scheduleNote: "La fecha y hora son una solicitud. RRC confirma disponibilidad por llamada o texto antes de la cita.",
     consent: `Acepto que RRC me llame o envíe mensajes sobre esta solicitud al número proporcionado. Pueden aplicar cargos de mensajes y datos. El consentimiento no es condición de compra.`,
-    submit: "Solicitar cotización",
+    submit: "Solicitar fecha y cotización",
     sending: "Enviando…",
     privacy: "Tu información se usa únicamente para responder a tu solicitud.",
     privacyLink: "Privacidad",
     termsLink: "Términos",
     successTitle: "Recibimos tu solicitud.",
-    successBody: "Ahora envía tus fotos por texto para que RRC pueda revisar el trabajo más rápido.",
+    successBody: "RRC revisará el horario solicitado. Ahora envía tus fotos por texto para revisar el trabajo más rápido.",
     textPhotos: `Enviar fotos al ${PHONE_DISPLAY}`,
     callInstead: "Llamar a RRC",
     error: `No pudimos enviar el formulario. Llama o manda texto al ${PHONE_DISPLAY}.`,
@@ -60,7 +68,8 @@ const copy = {
 const serviceOptions = {
   en: [
     "Junk removal / hauling",
-    "Property or rental cleanout",
+    "Move-out / eviction cleanout",
+    "Commercial / office cleanout",
     "Furniture or appliance removal",
     "Yard debris removal",
     "Property Reset for a rental",
@@ -69,7 +78,8 @@ const serviceOptions = {
   ],
   es: [
     "Retiro / hauling",
-    "Limpieza de propiedad o renta",
+    "Limpieza por mudanza / desalojo",
+    "Limpieza comercial / de oficina",
     "Retiro de muebles o electrodomésticos",
     "Retiro de residuos de jardín",
     "Property Reset para una renta",
@@ -100,6 +110,7 @@ export default function QuoteForm({ language }: { language: Locale }) {
           service: formData.get("service"),
           details: formData.get("details"),
           preferredDate: formData.get("preferredDate"),
+          preferredTime: formData.get("preferredTime"),
           consent: formData.get("consent") === "on",
           companyWebsite: formData.get("companyWebsite"),
           language,
@@ -187,10 +198,22 @@ export default function QuoteForm({ language }: { language: Locale }) {
             placeholder={t.descriptionPlaceholder}
           />
         </label>
-        <label className="form-wide date-field">
+        <label>
           <span>{t.date}</span>
-          <input name="preferredDate" type="date" />
+          <input name="preferredDate" type="date" aria-describedby="schedule-note" />
         </label>
+        <label>
+          <span>{t.time}</span>
+          <select name="preferredTime" defaultValue="" aria-describedby="schedule-note">
+            <option value="">{t.timeChoose}</option>
+            {t.timeOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="form-wide schedule-note" id="schedule-note">{t.scheduleNote}</p>
       </div>
 
       <label className="honeypot" aria-hidden="true">
