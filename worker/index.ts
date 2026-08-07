@@ -42,20 +42,22 @@ const worker = {
     const url = new URL(request.url);
     const bindings = env ?? ({} as Env);
 
-    // Vinext server routes read Node-style environment variables. Sites injects
-    // secrets as Worker bindings, so bridge these server-only values at request
-    // time instead of baking them into the client bundle or source repository.
+    // Server routes read Node-style environment variables, so copy across any
+    // value the host handed us as a Worker binding instead of baking it into the
+    // client bundle or the source repository.
+    //
+    // Copy only — never clear. On Cloudflare the bindings are the whole config,
+    // but on a Node host (Railway, a container) there are no bindings at all and
+    // process.env is the real configuration. Clearing the missing ones there
+    // wiped the deployment's own variables on every request, which left the
+    // quote form answering 503 no matter how it was configured.
     for (const name of [
       "LEADPRIME_WEBHOOK_URL",
       "LEADPRIME_WEBHOOK_SECRET",
       "LEADPRIME_LEAD_GROUP",
     ] as const) {
       const value = bindings[name];
-      if (value) {
-        process.env[name] = value;
-      } else {
-        delete process.env[name];
-      }
+      if (value) process.env[name] = value;
     }
 
     if (url.pathname === "/_vinext/image" && bindings.ASSETS && bindings.IMAGES) {

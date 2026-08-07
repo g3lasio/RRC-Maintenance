@@ -130,6 +130,52 @@ test("worker serves pages when the host passes no bindings object", async () => 
   assert.equal(quote.status, 503);
 });
 
+test("worker keeps host environment variables a Node deployment provides", async () => {
+  // Railway and other Node hosts configure the app through process.env and pass
+  // no bindings. The worker used to clear every unbound name on each request,
+  // deleting the deployment's own webhook URL and forcing a permanent 503.
+  const originalUrl = process.env.LEADPRIME_WEBHOOK_URL;
+  const originalFetch = globalThis.fetch;
+  let capturedUrl = "";
+
+  process.env.LEADPRIME_WEBHOOK_URL =
+    "https://leadprime.chyrris.com/api/leads/webhook/wh_host-env";
+  globalThis.fetch = async (input) => {
+    capturedUrl = String(input);
+    return new Response("{}", { status: 201 });
+  };
+
+  try {
+    const response = await worker.fetch(
+      new Request("http://localhost/api/quote", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Host Env QA",
+          phone: "(916) 555-0118",
+          city: "Sacramento",
+          service: "Junk removal / hauling",
+          details: "The host environment must survive the bindings bridge.",
+          consent: true,
+          language: "en",
+        }),
+      }),
+      undefined,
+      executionContext(),
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(
+      capturedUrl,
+      "https://leadprime.chyrris.com/api/leads/webhook/wh_host-env",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.LEADPRIME_WEBHOOK_URL;
+    else process.env.LEADPRIME_WEBHOOK_URL = originalUrl;
+  }
+});
+
 test("home pages include indexable bilingual metadata and structured data", async () => {
   const [englishResponse, spanishResponse] = await Promise.all([
     request("/", { headers: { accept: "text/html" } }),
