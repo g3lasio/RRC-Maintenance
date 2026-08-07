@@ -5,6 +5,8 @@ const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
 const { default: worker } = await import(workerUrl.href);
 
+const SITE_ORIGIN = "https://rrcmaintenances.chyrris.com";
+
 const serviceSlugs = [
   "junk-removal-hauling",
   "property-cleanouts",
@@ -102,7 +104,7 @@ test("home pages include indexable bilingual metadata and structured data", asyn
 
   assert.match(
     english,
-    /<link rel="canonical" href="https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/"/,
+    new RegExp(`<link rel="canonical" href="${SITE_ORIGIN}/"`),
   );
   assert.match(english, /hrefLang="es-US"/i);
   assert.match(english, /property="og:image"/);
@@ -121,7 +123,6 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(english, /"@type":\["LocalBusiness","HomeAndConstructionBusiness"\]/);
   assert.match(english, /"@type":"GeoCircle"/);
   assert.match(english, /rel="alternate" type="text\/plain" href="\/llms\.txt"/);
-  assert.match(english, /name="email"/);
 
   assert.match(spanish, /<main lang="es-US"/);
   // The single root layout emits <html lang="en"> for every route, so the
@@ -130,7 +131,7 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(spanish, /<footer class="site-footer" lang="es-US"/);
   assert.match(
     spanish,
-    /<link rel="canonical" href="https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/es"/,
+    new RegExp(`<link rel="canonical" href="${SITE_ORIGIN}/es"`),
   );
   assert.match(spanish, /hrefLang="en-US"/i);
 });
@@ -169,10 +170,8 @@ test("crawler and AI discovery endpoints expose the complete site", async () => 
     );
   }
   assert.match(robots, /Disallow: \/api\//i);
-  assert.match(
-    robots,
-    /Sitemap: https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/sitemap\.xml/i,
-  );
+  assert.match(robots, new RegExp(`Sitemap: ${SITE_ORIGIN}/sitemap\\.xml`, "i"));
+  assert.match(robots, new RegExp(`Host: ${SITE_ORIGIN}`, "i"));
 
   assert.equal(sitemapResponse.status, 200);
   const sitemap = await sitemapResponse.text();
@@ -271,7 +270,6 @@ test("quote API maps a valid request onto the LeadPrime webhook contract", async
         body: JSON.stringify({
           name: "RRC Integration QA",
           phone: "(916) 555-0110",
-          email: "qa@example.com",
           city: "Sacramento 95824",
           service: "Property or rental cleanout",
           details: "Automated mapping test; no external lead should be created.",
@@ -300,7 +298,6 @@ test("quote API maps a valid request onto the LeadPrime webhook contract", async
     const payload = JSON.parse(capturedInit.body);
     assert.equal(payload.name, "RRC Integration QA");
     assert.equal(payload.phone, "+19165550110");
-    assert.equal(payload.email, "qa@example.com");
     assert.equal(payload.city, "Sacramento 95824");
     assert.equal(payload.service, "Property or rental cleanout");
     assert.equal(payload.project_type, "Property or rental cleanout");

@@ -4,7 +4,6 @@ import { CONSENT_TEXT } from "../../lib/site-data";
 type QuotePayload = {
   name?: unknown;
   phone?: unknown;
-  email?: unknown;
   city?: unknown;
   service?: unknown;
   details?: unknown;
@@ -45,14 +44,6 @@ function json(body: Record<string, unknown>, status = 200) {
 
 function clean(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
-}
-
-function cleanEmail(value: unknown) {
-  const candidate = clean(value, 254);
-  if (!candidate) return "";
-  // Deliberately permissive: a malformed address should not cost RRC the lead,
-  // so anything that is not plausibly an address is dropped rather than rejected.
-  return /^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(candidate) ? candidate : "";
 }
 
 function cleanSourceUrl(value: unknown) {
@@ -167,7 +158,6 @@ export async function POST(request: NextRequest) {
 
   const name = clean(payload.name, 100);
   const phone = clean(payload.phone, 24);
-  const email = cleanEmail(payload.email);
   const city = clean(payload.city, 100);
   const service = clean(payload.service, 120);
   const details = clean(payload.details, 1600);
@@ -231,7 +221,6 @@ export async function POST(request: NextRequest) {
   const body = JSON.stringify({
     name,
     phone: normalizedPhone.e164,
-    ...(email ? { email } : {}),
     city,
     service,
     project_type: service,

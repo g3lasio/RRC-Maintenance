@@ -54,8 +54,10 @@ npm run validate:artifact
 public website never receives this value; the quote route sends leads to it
 from the server.
 
-`NEXT_PUBLIC_SITE_URL` sets the canonical origin used by metadata and the XML
-sitemap. Update it when the permanent custom domain is connected.
+`NEXT_PUBLIC_SITE_URL` sets the canonical origin used by metadata, the XML
+sitemap and `robots.txt`. It defaults to the production domain
+`https://rrcmaintenances.chyrris.com`, so it only needs setting to point a
+preview deployment at itself.
 
 `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` are optional ownership
 tokens for the respective webmaster tools.
@@ -84,7 +86,7 @@ anything else, so the payload uses these exact keys:
 
 | Sent | LeadPrime column | Notes |
 | --- | --- | --- |
-| `name`, `phone`, `email`, `city` | same | `phone` is normalized to E.164 |
+| `name`, `phone`, `city` | same | `phone` is normalized to E.164 |
 | `service` / `project_type` | `project_type` | |
 | `message` | `notes` + `ai_summary` | full detail, then date, window, city, language |
 | `timeline` | `timeline` | requested date and arrival window |

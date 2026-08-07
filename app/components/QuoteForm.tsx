@@ -20,7 +20,6 @@ const copy = {
     name: "Your name",
     phone: "Mobile number",
     phonePlaceholder: "(916) 555-0123",
-    email: "Email (optional)",
     city: "City or ZIP code",
     service: "What do you need?",
     choose: "Choose a service",
@@ -50,7 +49,6 @@ const copy = {
     name: "Tu nombre",
     phone: "Número móvil",
     phonePlaceholder: "(916) 555-0123",
-    email: "Correo electrónico (opcional)",
     city: "Ciudad o código ZIP",
     service: "¿Qué servicio necesitas?",
     choose: "Escoge un servicio",
@@ -180,7 +178,6 @@ export default function QuoteForm({ language }: { language: Locale }) {
         body: JSON.stringify({
           name: formData.get("name"),
           phone: formData.get("phone"),
-          email: formData.get("email"),
           city: formData.get("city"),
           service: formData.get("service"),
           details: formData.get("details"),
@@ -249,16 +246,6 @@ export default function QuoteForm({ language }: { language: Locale }) {
             value={phone}
             onChange={handlePhoneChange}
             aria-describedby="quote-form-status"
-          />
-        </label>
-        <label>
-          <span>{t.email}</span>
-          <input
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            maxLength={254}
           />
         </label>
         <label>

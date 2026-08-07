@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "RRC Maintenance & Hauling";
 export const LEGAL_NAME = "RRC Maintenance & Hauling LLC";
-export const DEFAULT_SITE_URL =
-  "https://rrc-maintenance-hauling.g3lasio.chatgpt.site";
+export const DEFAULT_SITE_URL = "https://rrcmaintenances.chyrris.com";
 export const SITE_URL = normalizeSiteUrl(
   process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
 );
