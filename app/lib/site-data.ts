@@ -12,6 +12,16 @@ export function smsHref(language: "en" | "es" = "en") {
 
 export type Locale = "en" | "es";
 
+// The exact opt-in language shown next to the quote form's consent checkbox.
+// It lives here, not in the client component, because the quote route forwards
+// it to LeadPrime as the A2P 10DLC consent record: the stored text has to be the
+// text the visitor actually saw, and the server must not take the browser's word
+// for what that was.
+export const CONSENT_TEXT: Record<Locale, string> = {
+  en: "I agree that RRC may call or text me about this request at the number provided. Message and data rates may apply. Consent is not a condition of purchase.",
+  es: "Acepto que RRC me llame o envíe mensajes sobre esta solicitud al número proporcionado. Pueden aplicar cargos de mensajes y datos. El consentimiento no es condición de compra.",
+};
+
 export type Service = {
   slug: string;
   shortTitle: Record<Locale, string>;
@@ -395,6 +405,27 @@ export const cities: City[] = [
     nearby: ["Whitney Ranch", "Stanford Ranch", "Loomis", "Roseville"],
   },
 ];
+
+// Shared by the home page (visible copy + FAQPage structured data) and by
+// /llms-full.txt, so an assistant quoting RRC repeats the same answers a visitor
+// reads. Structured data that does not match visible content is a Google
+// rich-result violation, so these must stay a single source.
+export const faqs: Record<Locale, Array<[string, string]>> = {
+  en: [
+    ["How is a hauling quote calculated?", "Quotes consider the amount and type of material, disposal cost, access, stairs, labor and travel. Photos help RRC review the job before scheduling."],
+    ["Can I send photos instead of waiting for an in-person estimate?", "Yes. Text wide photos of everything that needs to go, plus the path to the truck or trailer. RRC may still confirm the final scope on arrival."],
+    ["What items are not accepted?", "RRC does not accept hazardous or regulated materials such as asbestos, chemicals, fuel, wet paint, medical waste or unknown liquids. Ask before scheduling batteries, tires, refrigerants, concrete or very heavy material."],
+    ["Do you serve locations outside Sacramento?", "Yes, service may be available across a roughly 50-mile area. Longer trips can require a larger job minimum and are confirmed by address."],
+    ["Do you offer painting or demolition too?", "Painting touch-ups and selective non-structural tear-out may be reviewed as separate services. RRC is not currently a licensed contractor, so only work legally permitted without a contractor license or permit is accepted. Plumbing, electrical, HVAC, roofing, hazardous-material and structural work are not offered."],
+  ],
+  es: [
+    ["¿Cómo se calcula una cotización?", "Se considera la cantidad y tipo de material, costo de disposición, acceso, escaleras, mano de obra y distancia. Las fotos ayudan a revisar el trabajo antes de agendar."],
+    ["¿Puedo enviar fotos en lugar de esperar un estimado en persona?", "Sí. Envía fotos amplias de todo lo que se va, además del camino hacia el truck o trailer. RRC puede confirmar el alcance final al llegar."],
+    ["¿Qué artículos no se aceptan?", "RRC no acepta materiales peligrosos o regulados como asbestos, químicos, combustible, pintura mojada, desechos médicos o líquidos desconocidos. Pregunta antes de agendar baterías, llantas, refrigerantes, concreto o material muy pesado."],
+    ["¿Trabajan fuera de Sacramento?", "Sí, puede haber servicio dentro de aproximadamente 50 millas. Los viajes largos pueden requerir un mínimo mayor y se confirman por dirección."],
+    ["¿También ofrecen pintura o demolición?", "Los retoques de pintura y el tear-out selectivo no estructural pueden revisarse como servicios separados. RRC actualmente no es un contratista con licencia, así que solo acepta trabajo legalmente permitido sin licencia ni permiso. No se ofrece plomería, electricidad, HVAC, roofing, materiales peligrosos ni trabajo estructural."],
+  ],
+};
 
 export function getService(slug: string) {
   return services.find((service) => service.slug === slug);

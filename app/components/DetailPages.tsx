@@ -315,6 +315,7 @@ export function CityDetailPage({ language, city }: { language: Locale; city: Cit
             <p>{city.intro[language]}</p>
             <div className="hero-actions">
               <a className="button button-gold" href="#quote">{t.quote}</a>
+              <a className="button button-outline" href={PHONE_TEL}>{t.call}</a>
               <a className="button button-outline" href={smsHref(language)}>{t.textPhotos}</a>
             </div>
             <div className="city-zone-note"><span>{city.zone}</span><p>{distance}</p></div>
@@ -462,6 +463,10 @@ export function ServicesOverviewPage({ language }: { language: Locale }) {
             <p className="eyebrow eyebrow-gold">RRC SERVICES</p>
             <h1>{language === "es" ? "Hauling y soluciones para dejar la propiedad lista" : "Hauling and property-ready solutions"}</h1>
             <p>{language === "es" ? "Escoge el servicio más cercano a tu necesidad o envía fotos para que RRC te ayude a definir el alcance." : "Choose the service closest to your needs, or text photos and RRC will help define the scope."}</p>
+            <div className="hero-actions">
+              <a className="button button-gold" href={PHONE_TEL}>{t.call}</a>
+              <a className="button button-outline" href={smsHref(language)}>{t.textPhotos}</a>
+            </div>
           </div>
         </section>
         <section className="section services-directory">

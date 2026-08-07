@@ -2754,3 +2754,96 @@ img {
     font-size: 34px;
   }
 }
+
+/* ── Persistent call CTA ──────────────────────────────────────────────────── */
+/* Anchored bottom-left: the LeadPrime chat launcher is fixed bottom-right at
+   z-index 9998, so anything on that side would sit underneath it. */
+.floating-call {
+  position: fixed;
+  z-index: 70;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 20px 11px 14px;
+  border-radius: 999px;
+  background: var(--forest-deep);
+  color: var(--white);
+  border: 1px solid rgba(239, 189, 69, 0.5);
+  box-shadow: 0 14px 38px rgba(7, 46, 27, 0.34);
+  animation: floating-call-in 0.24s ease-out both;
+}
+
+.floating-call:hover {
+  background: var(--forest);
+  border-color: var(--gold-bright);
+}
+
+.floating-call:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.floating-call-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--forest-deep);
+  flex: none;
+}
+
+.floating-call-copy {
+  display: grid;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.floating-call-copy small {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.floating-call-copy strong {
+  font-size: 15px;
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+@keyframes floating-call-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-call {
+    animation: none;
+  }
+}
+
+@media (max-width: 650px) {
+  /* The mobile action bar already carries a full-width Call button. */
+  .floating-call {
+    display: none;
+  }
+
+  /* Lift the LeadPrime chat launcher and panel clear of that 66px bar. The
+     widget injects its own #lp-widget-btn rule at runtime, after this
+     stylesheet, so matching specificity alone would not win. */
+  #lp-widget-btn {
+    bottom: 82px !important;
+  }
+
+  #lp-widget {
+    bottom: 146px !important;
+    max-height: calc(100vh - 210px) !important;
+  }
+}

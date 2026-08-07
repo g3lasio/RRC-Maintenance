@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import CallCta from "./components/CallCta";
 import {
   absoluteUrl,
   LEGAL_NAME,
@@ -119,11 +120,19 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://leadprime.chyrris.com" />
         <link rel="dns-prefetch" href="https://leadprime.chyrris.com" />
+        {/* Points AI crawlers and agents at the plain-text site summary. */}
+        <link
+          rel="alternate"
+          type="text/plain"
+          href="/llms.txt"
+          title="LLM-readable site summary"
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <CallCta />
         <script
           src="https://leadprime.chyrris.com/api/widget/embed.js"
           data-token="lp_wid_7c6eba12d71608084e7147734368398423c5da64"

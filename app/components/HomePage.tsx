@@ -5,6 +5,7 @@ import QuoteForm from "./QuoteForm";
 import { MobileActionBar, SiteFooter, SiteHeader } from "./SiteChrome";
 import {
   cities,
+  faqs,
   Locale,
   PHONE_DISPLAY,
   PHONE_TEL,
@@ -15,6 +16,7 @@ import {
   absoluteUrl,
   LEGAL_NAME,
   SITE_NAME,
+  SITE_UPDATED_AT,
 } from "../lib/seo";
 
 const pageCopy = {
@@ -127,13 +129,6 @@ const pageCopy = {
     ],
     faqEyebrow: "Common questions",
     faqTitle: "Know what to expect before pickup day.",
-    faqs: [
-      ["How is a hauling quote calculated?", "Quotes consider the amount and type of material, disposal cost, access, stairs, labor and travel. Photos help RRC review the job before scheduling."],
-      ["Can I send photos instead of waiting for an in-person estimate?", "Yes. Text wide photos of everything that needs to go, plus the path to the truck or trailer. RRC may still confirm the final scope on arrival."],
-      ["What items are not accepted?", "RRC does not accept hazardous or regulated materials such as asbestos, chemicals, fuel, wet paint, medical waste or unknown liquids. Ask before scheduling batteries, tires, refrigerants, concrete or very heavy material."],
-      ["Do you serve locations outside Sacramento?", "Yes, service may be available across a roughly 50-mile area. Longer trips can require a larger job minimum and are confirmed by address."],
-      ["Do you offer painting or demolition too?", "Painting touch-ups and selective non-structural tear-out may be reviewed as separate services. RRC is not currently a licensed contractor, so only work legally permitted without a contractor license or permit is accepted. Plumbing, electrical, HVAC, roofing, hazardous-material and structural work are not offered."],
-    ],
     quoteEyebrow: "Ready when you are",
     quoteTitle: "Start with a few details. Finish with a clearer space.",
     quoteBody: "Request a quote online, call directly or text photos of the job.",
@@ -247,13 +242,6 @@ const pageCopy = {
     ],
     faqEyebrow: "Preguntas frecuentes",
     faqTitle: "Sabrás qué esperar antes del día del retiro.",
-    faqs: [
-      ["¿Cómo se calcula una cotización?", "Se considera la cantidad y tipo de material, costo de disposición, acceso, escaleras, mano de obra y distancia. Las fotos ayudan a revisar el trabajo antes de agendar."],
-      ["¿Puedo enviar fotos en lugar de esperar un estimado en persona?", "Sí. Envía fotos amplias de todo lo que se va, además del camino hacia el truck o trailer. RRC puede confirmar el alcance final al llegar."],
-      ["¿Qué artículos no se aceptan?", "RRC no acepta materiales peligrosos o regulados como asbestos, químicos, combustible, pintura mojada, desechos médicos o líquidos desconocidos. Pregunta antes de agendar baterías, llantas, refrigerantes, concreto o material muy pesado."],
-      ["¿Trabajan fuera de Sacramento?", "Sí, puede haber servicio dentro de aproximadamente 50 millas. Los viajes largos pueden requerir un mínimo mayor y se confirman por dirección."],
-      ["¿También ofrecen pintura o demolición?", "Los retoques de pintura y el tear-out selectivo no estructural pueden revisarse como servicios separados. RRC actualmente no es un contratista con licencia, así que solo acepta trabajo legalmente permitido sin licencia ni permiso. No se ofrece plomería, electricidad, HVAC, roofing, materiales peligrosos ni trabajo estructural."],
-    ],
     quoteEyebrow: "Cuando estés listo",
     quoteTitle: "Empieza con algunos detalles. Termina con un espacio más limpio.",
     quoteBody: "Solicita en línea, llama directamente o envía fotos por texto.",
@@ -268,13 +256,17 @@ const resultImages = [
 
 export default function HomePage({ language }: { language: Locale }) {
   const t = pageCopy[language];
+  const pageFaqs = faqs[language];
   const homePath = language === "es" ? "/es" : "/";
   const pageUrl = absoluteUrl(homePath);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "LocalBusiness",
+        // HomeAndConstructionBusiness is the closest schema.org subtype for
+        // hauling and property-cleanout work; LocalBusiness is kept so consumers
+        // that only understand the base type still resolve the entity.
+        "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
         "@id": absoluteUrl("/#business"),
         name: SITE_NAME,
         legalName: LEGAL_NAME,
@@ -288,10 +280,30 @@ export default function HomePage({ language }: { language: Locale }) {
         ],
         telephone: "+1-916-775-5412",
         description: t.heroBody,
-        areaServed: cities.map((city) => ({
-          "@type": "City",
-          name: `${city.name}, California`,
-        })),
+        // No street address is published: RRC dispatches to the customer rather
+        // than receiving them, so only the locality it operates out of is stated.
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Sacramento",
+          addressRegion: "CA",
+          addressCountry: "US",
+        },
+        areaServed: [
+          // Mirrors the "up to about 50 miles" radius stated in the visible copy.
+          {
+            "@type": "GeoCircle",
+            geoMidpoint: {
+              "@type": "GeoCoordinates",
+              latitude: 38.5816,
+              longitude: -121.4944,
+            },
+            geoRadius: 80467,
+          },
+          ...cities.map((city) => ({
+            "@type": "City",
+            name: `${city.name}, California`,
+          })),
+        ],
         knowsLanguage: ["en", "es"],
         contactPoint: {
           "@type": "ContactPoint",
@@ -334,11 +346,13 @@ export default function HomePage({ language }: { language: Locale }) {
         isPartOf: { "@id": absoluteUrl("/#website") },
         about: { "@id": absoluteUrl("/#business") },
         inLanguage: language === "es" ? "es-US" : "en-US",
+        dateModified: SITE_UPDATED_AT.toISOString(),
+        primaryImageOfPage: absoluteUrl("/images/rrc-hero-hauling-v2.webp"),
       },
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
-        mainEntity: t.faqs.map(([question, answer]) => ({
+        mainEntity: pageFaqs.map(([question, answer]) => ({
           "@type": "Question",
           name: question,
           acceptedAnswer: {
@@ -604,7 +618,7 @@ export default function HomePage({ language }: { language: Locale }) {
               <a className="text-link" href={PHONE_TEL}>{t.call} →</a>
             </div>
             <div className="faq-list">
-              {t.faqs.map(([question, answer], index) => (
+              {pageFaqs.map(([question, answer], index) => (
                 <details key={question} open={index === 0}>
                   <summary>{question}<span>+</span></summary>
                   <p>{answer}</p>

@@ -106,7 +106,6 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   );
   assert.match(english, /hrefLang="es-US"/i);
   assert.match(english, /property="og:image"/);
-  assert.match(english, /"@type":"LocalBusiness"/);
   assert.match(english, /"@type":"FAQPage"/);
   assert.match(english, /lp_wid_7c6eba12d71608084e7147734368398423c5da64/);
   assert.match(english, /name="preferredTime"/);
@@ -119,7 +118,16 @@ test("home pages include indexable bilingual metadata and structured data", asyn
   assert.match(english, /Representative scenes created to explain the service/);
   assert.doesNotMatch(english, /name="robots" content="noindex/i);
 
+  assert.match(english, /"@type":\["LocalBusiness","HomeAndConstructionBusiness"\]/);
+  assert.match(english, /"@type":"GeoCircle"/);
+  assert.match(english, /rel="alternate" type="text\/plain" href="\/llms\.txt"/);
+  assert.match(english, /name="email"/);
+
   assert.match(spanish, /<main lang="es-US"/);
+  // The single root layout emits <html lang="en"> for every route, so the
+  // Spanish chrome declares its own language for screen readers.
+  assert.match(spanish, /<header class="site-header" lang="es-US"/);
+  assert.match(spanish, /<footer class="site-footer" lang="es-US"/);
   assert.match(
     spanish,
     /<link rel="canonical" href="https:\/\/rrc-maintenance-hauling\.g3lasio\.chatgpt\.site\/es"/,
@@ -139,6 +147,27 @@ test("crawler and AI discovery endpoints expose the complete site", async () => 
   assert.equal(robotsResponse.status, 200);
   const robots = await robotsResponse.text();
   assert.match(robots, /User-Agent: OAI-SearchBot/i);
+  // Assistant crawlers largely ignore the wildcard group, so each has to be
+  // named for RRC to be readable and citable by that assistant.
+  for (const agent of [
+    "ChatGPT-User",
+    "GPTBot",
+    "ClaudeBot",
+    "Claude-User",
+    "Claude-SearchBot",
+    "PerplexityBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "Meta-ExternalAgent",
+    "Amazonbot",
+    "DuckAssistBot",
+  ]) {
+    assert.match(
+      robots,
+      new RegExp(`User-Agent: ${agent}\\s*$`, "im"),
+      `robots.txt is missing ${agent}`,
+    );
+  }
   assert.match(robots, /Disallow: \/api\//i);
   assert.match(
     robots,
@@ -158,6 +187,22 @@ test("crawler and AI discovery endpoints expose the complete site", async () => 
   assert.match(llms, /^# RRC Maintenance & Hauling/m);
   assert.match(llms, /Call or text: \+1-916-775-5412/);
   assert.match(llms, /Website photography is representative/);
+  assert.match(llms, /\/llms-full\.txt/);
+
+  const llmsFullResponse = await request("/llms-full.txt");
+  assert.equal(llmsFullResponse.status, 200);
+  const llmsFull = await llmsFullResponse.text();
+  // An assistant should be able to answer from this one file, so every service
+  // and every city has to be present with its own detail.
+  for (const slug of serviceSlugs) {
+    assert.match(llmsFull, new RegExp(`/services/${slug}\\b`), `llms-full.txt is missing ${slug}`);
+  }
+  for (const slug of citySlugs) {
+    assert.match(llmsFull, new RegExp(`/areas/${slug}\\b`), `llms-full.txt is missing ${slug}`);
+  }
+  assert.match(llmsFull, /\(916\) 775-5412/);
+  assert.match(llmsFull, /How is a hauling quote calculated\?/);
+  assert.match(llmsFull, /not currently a licensed contractor/);
 
   assert.equal(manifestResponse.status, 200);
   const manifest = await manifestResponse.json();
@@ -203,7 +248,7 @@ test("quote API requires the server-only LeadPrime runtime binding", async () =>
   });
 });
 
-test("quote API maps a valid request to the LeadPrime webhook", async () => {
+test("quote API maps a valid request onto the LeadPrime webhook contract", async () => {
   const originalFetch = globalThis.fetch;
   let capturedUrl = "";
   let capturedInit;
@@ -212,7 +257,7 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
     capturedUrl = String(input);
     capturedInit = init;
     return new Response(JSON.stringify({ success: true }), {
-      status: 200,
+      status: 201,
       headers: { "content-type": "application/json" },
     });
   };
@@ -226,11 +271,12 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
         body: JSON.stringify({
           name: "RRC Integration QA",
           phone: "(916) 555-0110",
+          email: "qa@example.com",
           city: "Sacramento 95824",
           service: "Property or rental cleanout",
           details: "Automated mapping test; no external lead should be created.",
           preferredDate: "2026-08-15",
-          preferredTime: "8:00–11:00 AM",
+          preferredTime: "8:00\u201311:00 AM",
           consent: true,
           companyWebsite: "",
           language: "en",
@@ -250,18 +296,302 @@ test("quote API maps a valid request to the LeadPrime webhook", async () => {
       "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
     );
     assert.equal(capturedInit.method, "POST");
+
     const payload = JSON.parse(capturedInit.body);
     assert.equal(payload.name, "RRC Integration QA");
     assert.equal(payload.phone, "+19165550110");
-    assert.equal(payload.lead_source, "RRC Website Quote Form");
-    assert.equal(payload.preferred_language, "en");
-    assert.equal(payload.consent_to_sms, true);
-    assert.equal(payload.metadata.city_or_zip, "Sacramento 95824");
-    assert.equal(payload.metadata.requested_service, "Property or rental cleanout");
-    assert.equal(payload.metadata.preferred_date, "2026-08-15");
-    assert.equal(payload.metadata.preferred_time, "8:00–11:00 AM");
-    assert.equal(payload.metadata.phone_display, "(916) 555-0110");
-    assert.match(payload.notes, /Preferred arrival window: 8:00–11:00 AM/);
+    assert.equal(payload.email, "qa@example.com");
+    assert.equal(payload.city, "Sacramento 95824");
+    assert.equal(payload.service, "Property or rental cleanout");
+    assert.equal(payload.project_type, "Property or rental cleanout");
+    assert.equal(payload.timeline, "2026-08-15 \u00b7 8:00\u201311:00 AM");
+    assert.match(payload.message, /Preferred arrival window: 8:00\u201311:00 AM/);
+    assert.match(payload.message, /City\/ZIP: Sacramento 95824/);
+    assert.equal(
+      payload.page_url,
+      "https://example.com/services/property-cleanouts",
+    );
+
+    // LeadPrime only records A2P 10DLC consent for these exact field names; any
+    // other spelling silently stores the lead with no consent on file.
+    assert.equal(payload.consent, true);
+    assert.match(payload.consent_text, /^I agree that RRC may call or text me/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API forwards the Spanish consent text it actually displayed", async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedInit;
+
+  globalThis.fetch = async (input, init) => {
+    capturedInit = init;
+    return new Response("{}", { status: 201 });
+  };
+
+  try {
+    await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Prueba QA",
+          phone: "(916) 555-0111",
+          city: "Elk Grove",
+          service: "Retiro / hauling",
+          details: "Prueba automatizada del contrato del webhook.",
+          consent: true,
+          language: "es",
+        }),
+      },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+      },
+    );
+
+    const payload = JSON.parse(capturedInit.body);
+    assert.equal(payload.consent, true);
+    assert.match(payload.consent_text, /^Acepto que RRC me llame/);
+    assert.match(payload.message, /Preferred language: Spanish/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API keeps campaign attribution from hijacking the LeadPrime source", async () => {
+  const originalFetch = globalThis.fetch;
+  const bodies = [];
+
+  globalThis.fetch = async (input, init) => {
+    bodies.push(JSON.parse(init.body));
+    return new Response("{}", { status: 201 });
+  };
+
+  const base = {
+    name: "Attribution QA",
+    phone: "(916) 555-0112",
+    city: "Roseville",
+    service: "Junk removal / hauling",
+    details: "Attribution mapping check for the quote route.",
+    consent: true,
+    language: "en",
+  };
+  const env = {
+    LEADPRIME_WEBHOOK_URL:
+      "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+  };
+
+  try {
+    // Organic UTM tagging: utm_source must NOT be forwarded, because LeadPrime
+    // copies it onto the lead's `source` and only its ad allow-list receives the
+    // proactive first-touch follow-up. It is preserved in the note instead.
+    await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...base,
+          attribution: {
+            utm_source: "newsletter",
+            utm_medium: "email",
+            utm_campaign: "august-cleanouts",
+          },
+        }),
+      },
+      env,
+    );
+
+    assert.equal(bodies[0].utm_source, undefined);
+    assert.equal(bodies[0].utm_medium, "email");
+    assert.equal(bodies[0].utm_campaign, "august-cleanouts");
+    assert.match(bodies[0].message, /Campaign source: newsletter/);
+
+    // A real ad click already decides the source, so utm_source rides along.
+    await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...base,
+          attribution: { utm_source: "google", gclid: "abc123" },
+        }),
+      },
+      env,
+    );
+
+    assert.equal(bodies[1].gclid, "abc123");
+    assert.equal(bodies[1].utm_source, "google");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API signs the payload when a webhook secret is configured", async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedInit;
+
+  globalThis.fetch = async (input, init) => {
+    capturedInit = init;
+    return new Response("{}", { status: 201 });
+  };
+
+  try {
+    await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Signature QA",
+          phone: "(916) 555-0113",
+          city: "Folsom",
+          service: "Yard debris removal",
+          details: "Signature check for the LeadPrime HMAC contract.",
+          consent: true,
+          language: "en",
+        }),
+      },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+        LEADPRIME_WEBHOOK_SECRET: "test-secret",
+      },
+    );
+
+    const signature = capturedInit.headers["X-LeadPrime-Signature"];
+    assert.match(signature, /^[0-9a-f]{64}$/);
+
+    const { createHmac } = await import("node:crypto");
+    const expected = createHmac("sha256", "test-secret")
+      .update(capturedInit.body)
+      .digest("hex");
+    assert.equal(signature, expected);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API retries once when LeadPrime fails before writing the lead", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+
+  globalThis.fetch = async () => {
+    calls += 1;
+    return calls === 1
+      ? new Response("boom", { status: 500 })
+      : new Response("{}", { status: 201 });
+  };
+
+  try {
+    const response = await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Retry QA",
+          phone: "(916) 555-0114",
+          city: "Davis",
+          service: "Junk removal / hauling",
+          details: "Retry behaviour check for the quote route.",
+          consent: true,
+          language: "en",
+        }),
+      },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+      },
+    );
+
+    assert.equal(calls, 2);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API routes to a configured LeadPrime pipeline group", async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedUrl = "";
+
+  globalThis.fetch = async (input) => {
+    capturedUrl = String(input);
+    return new Response("{}", { status: 201 });
+  };
+
+  try {
+    await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Group QA",
+          phone: "(916) 555-0115",
+          city: "Woodland",
+          service: "Property Reset for a rental",
+          details: "Pipeline routing check for the quote route.",
+          consent: true,
+          language: "en",
+        }),
+      },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+        LEADPRIME_LEAD_GROUP: "property-managers",
+      },
+    );
+
+    assert.equal(
+      capturedUrl,
+      "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only?group=property-managers",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("quote API drops honeypot submissions without contacting LeadPrime", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+
+  globalThis.fetch = async () => {
+    called = true;
+    return new Response("{}", { status: 201 });
+  };
+
+  try {
+    const response = await request(
+      "/api/quote",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Spam Bot",
+          phone: "(916) 555-0116",
+          city: "Sacramento",
+          service: "Junk removal / hauling",
+          details: "Filled every field including the hidden one.",
+          consent: true,
+          companyWebsite: "https://spam.example",
+          language: "en",
+        }),
+      },
+      {
+        LEADPRIME_WEBHOOK_URL:
+          "https://leadprime.chyrris.com/api/leads/webhook/wh_test-only",
+      },
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(called, false);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -31,6 +31,7 @@ const navCopy = {
 
 export function SiteHeader({ language, alternateHref }: { language: Locale; alternateHref?: string }) {
   const t = navCopy[language];
+  const htmlLang = language === "es" ? "es-US" : "en-US";
   const home = language === "es" ? "/es" : "/";
   const languageHref = alternateHref ?? (language === "es" ? "/" : "/es");
   const servicesHref = language === "es" ? "/es/servicios" : "/services";
@@ -38,13 +39,13 @@ export function SiteHeader({ language, alternateHref }: { language: Locale; alte
 
   return (
     <>
-      <div className="utility-bar">
+      <div className="utility-bar" lang={htmlLang}>
         <div className="container utility-inner">
           <span>{t.local}</span>
           <span>{t.bilingual}</span>
         </div>
       </div>
-      <header className="site-header">
+      <header className="site-header" lang={htmlLang}>
         <div className="container header-inner">
           <Link className="brand" href={home} aria-label="RRC Maintenance & Hauling home">
             <Image
@@ -115,6 +116,7 @@ const footerCopy = {
 
 export function SiteFooter({ language }: { language: Locale }) {
   const t = footerCopy[language];
+  const htmlLang = language === "es" ? "es-US" : "en-US";
   const home = language === "es" ? "/es" : "/";
   const servicesHref = language === "es" ? "/es/servicios" : "/services";
   const areasHref = language === "es" ? "/es/areas" : "/areas";
@@ -122,7 +124,7 @@ export function SiteFooter({ language }: { language: Locale }) {
   const termsHref = language === "es" ? "/es/terminos" : "/terms";
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" lang={htmlLang}>
       <div className="container footer-grid">
         <div className="footer-brand">
           <Image src="/images/rrc-logo.png" width={1465} height={521} alt="RRC Maintenance & Hauling" unoptimized />
@@ -154,7 +156,11 @@ export function SiteFooter({ language }: { language: Locale }) {
 
 export function MobileActionBar({ language }: { language: Locale }) {
   return (
-    <div className="mobile-action-bar" aria-label={language === "es" ? "Acciones rápidas" : "Quick actions"}>
+    <div
+      className="mobile-action-bar"
+      lang={language === "es" ? "es-US" : "en-US"}
+      aria-label={language === "es" ? "Acciones rápidas" : "Quick actions"}
+    >
       <a href={PHONE_TEL}>{language === "es" ? "Llamar" : "Call"}</a>
       <a href={smsHref(language)}>{language === "es" ? "Enviar fotos" : "Text photos"}</a>
       <a href={`${language === "es" ? "/es" : "/"}#quote`}>{language === "es" ? "Cotizar" : "Get quote"}</a>

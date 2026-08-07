@@ -49,6 +49,7 @@ Customers can call, text job photos or use the website quote form. The form acce
 
 ## Helpful pages
 
+- Full site reference for assistants: ${origin}/llms-full.txt
 - Services: ${origin}/services
 - Service area: ${origin}/areas
 - Privacy: ${origin}/privacy

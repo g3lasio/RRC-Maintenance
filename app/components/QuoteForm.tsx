@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";
-import { Locale, PHONE_DISPLAY, PHONE_TEL, smsHref } from "../lib/site-data";
+import {
+  CONSENT_TEXT,
+  Locale,
+  PHONE_DISPLAY,
+  PHONE_TEL,
+  smsHref,
+} from "../lib/site-data";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 
@@ -14,6 +20,7 @@ const copy = {
     name: "Your name",
     phone: "Mobile number",
     phonePlaceholder: "(916) 555-0123",
+    email: "Email (optional)",
     city: "City or ZIP code",
     service: "What do you need?",
     choose: "Choose a service",
@@ -24,7 +31,7 @@ const copy = {
     timeChoose: "Choose a time window",
     timeOptions: ["8:00–11:00 AM", "11:00 AM–2:00 PM", "2:00–5:00 PM", "Flexible / any time"],
     scheduleNote: "Your date and time are a request. RRC confirms availability by call or text before the appointment.",
-    consent: `I agree that RRC may call or text me about this request at the number provided. Message and data rates may apply. Consent is not a condition of purchase.`,
+    consent: CONSENT_TEXT.en,
     submit: "Request date & quote",
     sending: "Sending…",
     privacy: "Your information is used only to respond to your service request.",
@@ -43,6 +50,7 @@ const copy = {
     name: "Tu nombre",
     phone: "Número móvil",
     phonePlaceholder: "(916) 555-0123",
+    email: "Correo electrónico (opcional)",
     city: "Ciudad o código ZIP",
     service: "¿Qué servicio necesitas?",
     choose: "Escoge un servicio",
@@ -53,7 +61,7 @@ const copy = {
     timeChoose: "Escoge un horario",
     timeOptions: ["8:00–11:00 AM", "11:00 AM–2:00 PM", "2:00–5:00 PM", "Flexible / cualquier hora"],
     scheduleNote: "La fecha y hora son una solicitud. RRC confirma disponibilidad por llamada o texto antes de la cita.",
-    consent: `Acepto que RRC me llame o envíe mensajes sobre esta solicitud al número proporcionado. Pueden aplicar cargos de mensajes y datos. El consentimiento no es condición de compra.`,
+    consent: CONSENT_TEXT.es,
     submit: "Solicitar fecha y cotización",
     sending: "Enviando…",
     privacy: "Tu información se usa únicamente para responder a tu solicitud.",
@@ -94,6 +102,51 @@ const serviceOptions = {
   ],
 };
 
+const ATTRIBUTION_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "gclid",
+  "fbclid",
+  "msclkid",
+] as const;
+
+const ATTRIBUTION_STORAGE_KEY = "rrc:attribution";
+
+// Campaign parameters land on the page the visitor arrives at, which is rarely
+// the page they submit from. Stashing them for the session keeps paid-search and
+// social attribution attached to the lead after they browse to a service page.
+function readAttribution(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl: Record<string, string> = {};
+
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = params.get(key);
+    if (value) fromUrl[key] = value.slice(0, 200);
+  }
+
+  try {
+    if (Object.keys(fromUrl).length > 0) {
+      window.sessionStorage.setItem(
+        ATTRIBUTION_STORAGE_KEY,
+        JSON.stringify(fromUrl),
+      );
+      return fromUrl;
+    }
+
+    const stored = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+    return stored ? (JSON.parse(stored) as Record<string, string>) : {};
+  } catch {
+    // Private browsing and storage-blocking extensions throw here. Attribution
+    // is a nice-to-have; never let it stop the visitor from sending the lead.
+    return fromUrl;
+  }
+}
+
 export function formatUsPhone(value: string) {
   const rawDigits = value.replace(/\D/g, "");
   const digits = (rawDigits.startsWith("1") ? rawDigits.slice(1) : rawDigits).slice(0, 10);
@@ -127,6 +180,7 @@ export default function QuoteForm({ language }: { language: Locale }) {
         body: JSON.stringify({
           name: formData.get("name"),
           phone: formData.get("phone"),
+          email: formData.get("email"),
           city: formData.get("city"),
           service: formData.get("service"),
           details: formData.get("details"),
@@ -136,6 +190,7 @@ export default function QuoteForm({ language }: { language: Locale }) {
           companyWebsite: formData.get("companyWebsite"),
           language,
           sourceUrl: window.location.href,
+          attribution: readAttribution(),
         }),
       });
 
@@ -194,6 +249,16 @@ export default function QuoteForm({ language }: { language: Locale }) {
             value={phone}
             onChange={handlePhoneChange}
             aria-describedby="quote-form-status"
+          />
+        </label>
+        <label>
+          <span>{t.email}</span>
+          <input
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={254}
           />
         </label>
         <label>
